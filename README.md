@@ -20,7 +20,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 
 ## Highlights: going beyond the lab sheets
 
-- **Week 1:** showed that the lab sheet's "strong" example `Pa$$word123` passes its composition rules but fails a NIST SP 800-63B-4 style blocklist check, and broke the Caesar cipher automatically by brute force with word scoring ([evidence](Week%201/week1Exercises.ipynb)).
+- **Week 1:** showed that the lab sheet's "strong" example `Pa$$word123` passes its composition rules but fails a NIST SP 800-63B-4 style blocklist check, and broke the Caesar cipher automatically by brute force with word scoring ([evidence](Week%201/week1exercises.ipynb)).
 
 ## Overall evaluation
 
@@ -75,3 +75,15 @@ Lab tasks and any starter code come from the module's weekly lab sheets. Where I
 | <add whatever you use in Week 8> | 8 | |
 
 ## Use of AI tools
+
+## Use of AI tools
+
+I used generative AI in an assistive role, as permitted by the module's guidance:
+
+- **Claude (Anthropic)**:
+  - **Research:** finding and explaining sources on topics such as NIST SP 800-63B-4 and ITU-T X.800. I checked every claim against the original sources listed in each week's References before using it.
+  - **Repository setup:** instructions for Git, VS Code and Python virtual environments, and a starting folder structure and README template.
+  - **Writing support:** first drafts of this README's introduction, ethics and safety, and third-party sections, which I then further edited and checked for accuracy.
+  - **Feedback:** reviewing my weekly entries against the marking criteria. I made all resulting changes myself.
+
+All code, testing, analysis and reflections in the weekly entries are my own work.

@@ -11,31 +11,31 @@ The lab builds the Python foundations the rest of the module depends on: data ty
 - Data analysis: pandas checks such as isnull() and duplicated() are simple integrity checks on a dataset before you trust any results from it.
 
 ## 3. What I did
-# Task 1 – In-class notebook (lab sheet exercise 1)
+### Task 1 – In-class notebook (lab sheet exercise 1)
 - Worked through the module notebook and answered every "please solve" cell: big-number arithmetic, VAT variables, doubling user input, appending input to a list, pass/fail conditions and looping over a list.
 - Code: Intro_to_Python.ipynb
 - What the result shows: Python integers have no size limit (two 44-digit numbers multiply exactly), and input() always returns a string, so it has to be converted before doing maths with it.
-# Task 2 – Revision maths and data types (revision and exercise 2)
+### Task 2 – Revision maths and data types (revision and exercise 2)
 - One cell for the six operators (+ - * / % **) with labelled output. A list, tuple, dictionary (language → release year), set and string, with type() printed for each.
-- Code: week1Exercises.ipynb, revision and exercise 2 cells
+- Code: week1exercises.ipynb, revision and exercise 2 cells
 - What the result shows: the set prints in a different order from the one I typed, because sets are unordered. / always returns a float (17 / 5 = 3.4).
-# Task 3 – Conditions and loops (exercises 3 and 4)
+### Task 3 – Conditions and loops (exercises 3 and 4)
 - Sign check with if/elif/else. A vowel/consonant check that also handles empty input or input that doesn't start with a letter. An equality check that converts both inputs to float, so 3 and 3.0 count as equal. range() loops, plus a while loop for Fibonacci.
-- Code: week1Exercises.ipynb, exercises 3 and 4
-# Task 4 – Functions (exercise 5)
+- Code: week1exercises.ipynb, exercises 3 and 4
+### Task 4 – Functions (exercise 5)
 - addNumbers, findLargest (written by hand instead of with max(), so the logic is visible, and returning None for an empty list) and countVowels.
-- Code: week1Exercises.ipynb, exercise 5
-# Task 5 – Password strength checker (exercise 6)
+- Code: week1exercises.ipynb, exercise 5
+### Task 5 – Password strength checker (exercise 6)
 - checkPassword() loops over the password once and sets flags for uppercase, lowercase and special characters (string.punctuation). It then collects every rule the password fails, so the message lists all of the problems, not just the first.
 - Used getpass for the interactive version, so the password isn't shown on screen or saved in the notebook output that gets pushed to GitHub.
-- Code: week1Exercises.ipynb, exercise 6
-# Task 6 – Caesar cipher (exercise 7)
+- Code: week1exercises.ipynb, exercise 6
+### Task 6 – Caesar cipher (exercise 7)
 - caesarCipher(message, key, mode) uses ord(), chr() and % 26 to wrap around the alphabet. Decrypting is the same as encrypting with -key. Upper and lower case are kept, and spaces and punctuation pass through unchanged.
-- Code: week1Exercises.ipynb, exercise 7
-# Task 7 – Hangman (exercise 8)
+- Code: week1exercises.ipynb, exercise 7
+### Task 7 – Hangman (exercise 8)
 - playHangman(wordList, maxGuesses) picks a word with random.choice, builds the _ _ _ display with a loop, and only counts a wrong guess when the input is a single new letter. Invalid input and repeated guesses are rejected without costing a life.
-- Code: week1Exercises.ipynb, exercise 8
-# Task 8 – Data analysis
+- Code: week1exercises.ipynb, exercise 8
+### Task 8 – Data analysis
 - Ran the provided pandas walkthrough on the UCI Student Performance dataset (395 students, 33 columns). Then I added a pass rate on G3 and the average G3 by weekly study time, with a bar chart.
 - Code: Intro_to_Python.ipynb, last two cells
 - What the result shows: 67.1% of students passed (G3 ≥ 10). Students who studied more than 5 hours a week averaged about 11.3–11.4, compared with about 10.1 for those who studied less than that. That gap of roughly 1.3 points out of 20 is small next to the overall spread of grades (standard deviation 4.6). The pattern isn't steady either: bands 1 and 2 are almost identical (10.05 and 10.17), and band 4 is slightly lower than band 3 (11.26 and 11.40), although band 4 has only 27 students. This is not proof that more study causes higher grades: study time is self-reported in rough bands, half the students are in one band (198 of 395), and 38 students (9.6%) have a final grade of 0, which pulls the averages down. Earlier grades (G1, G2) are a much stronger predictor of the final grade, as the heatmap shows.
