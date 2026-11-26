@@ -76,8 +76,6 @@ Lab tasks and any starter code come from the module's weekly lab sheets. Where I
 
 ## Use of AI tools
 
-## Use of AI tools
-
 I used generative AI in an assistive role, as permitted by the module's guidance:
 
 - **Claude (Anthropic)**:
