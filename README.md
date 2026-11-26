@@ -1,1 +1,76 @@
-# nssec-eportfolio
+# Networks and Systems Security – ePortfolio
+
+**Alfred Osagiede** · 2026
+
+This repository is my ePortfolio for Networks and Systems Security. It is organised as a weekly log of the module's practical labs, moving from Python foundations and hybrid encryption through authentication, malware detection and web vulnerability scanning to static analysis, penetration testing, and IoT and cloud security. Each week's folder contains my code, evidence that it ran, the problems I hit and how I solved them, an analysis of the security trade-offs involved, and a reflection on what I learnt.
+
+## Weekly log
+
+| Week | Topic | What I built | Key skills | Entry |
+|---|---|---|---|---|
+| 1 | Python foundations and data analysis | <fill in when done> | <fill in> | [Open](Week 1) |
+| 2 | Hybrid encryption (RSA + AES) | | | [Open](week-02-hybrid-encryption/) |
+| 3 | Authentication: passwords, hashing and 2FA | | | [Open](week-03-authentication/) |
+| 4 | Malware: integrity monitoring and worms | | | [Open](week-04-malware-detection/) |
+| 5 | Web vulnerability scanning | | | [Open](week-05-web-security/) |
+| 6 | Static analysis of a Windows executable | | | [Open](week-06-static-analysis/) |
+| 7 | Pen-testing recon and scanning | | | [Open](week-07-penetration-testing/) |
+| 8 | IoT and cloud security | | | [Open](week-08-iot-cloud/) |
+| – | Career readiness | | | [Open](career-readiness/) |
+
+## Highlights: going beyond the lab sheets
+
+- <Week N: the improvement you made, and a link to the evidence>
+
+## Overall evaluation
+
+<Written at the end: the themes across the weeks, what the labs taught you about network and system security, trade-offs you kept running into, and what you'd do next.>
+
+## How to run the code
+
+```bash
+git clone https://github.com/<your-username>/<your-repo>.git
+cd <your-repo>
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter notebook
+```
+
+<Any week-specific notes, e.g. Week 5 uses OWASP Juice Shop running locally in Docker.>
+
+## Ethics and safety
+
+All practical work was carried out on systems I own or on targets built for security testing, in line with the module's ethics guidance and the UK Computer Misuse Act 1990.
+
+- **Scanning (Weeks 5 and 7):** port scans were run only against my own machine (`127.0.0.1`). Web vulnerability scans with Wapiti were run only against deliberately vulnerable training apps (<OWASP Juice Shop running locally in Docker / my own Google Gruyere instance>), never against public websites.
+- **Reconnaissance (Week 7):** domain and IP lookups used public registration and geolocation data, plus single HTTP requests to read server headers. No third-party hosts were scanned.
+- **Malware analysis (Week 6):** analysis was static only. The file examined, `Procmon.exe` from Microsoft Sysinternals, is a legitimate signed tool and was never executed. Reputation checks were done by hash lookup rather than by uploading files.
+- **Worm simulation (Week 4):** the simulation is confined to <a test folder on my own machine / an in-memory model> and makes no network connections.
+- **Secrets:** private keys, TOTP secrets and peppers are excluded from the repository by `.gitignore`. Any keys or passwords shown in screenshots are throwaway test values created for the labs.
+- **Data:** the Week 1 dataset is a public, anonymised research dataset.
+
+## Third-party tools and libraries
+
+Lab tasks and any starter code come from the module's weekly lab sheets. Where I built on provided code, that week's entry says so. Everything else in the week folders (code, write-ups and improvements) is my own work unless stated.
+
+| Tool / library | Week | What I used it for |
+|---|---|---|
+| Python 3 standard library (`socket`, `hashlib`, `os`, `re`, `pickle`, …) | 1–7 | Networking, hashing, file handling, pattern matching |
+| Jupyter Notebook | 1+ | Running and documenting code with outputs |
+| pandas, matplotlib | 1 | Data analysis and charts |
+| UCI Student Performance dataset (Cortez & Silva, 2008) | 1 | Dataset for the analysis exercise |
+| cryptography (pyca) | 2 | RSA key pairs and AES encryption |
+| bcrypt | 3 | Salted, slow password hashing |
+| pyotp, qrcode, Pillow | 3 | TOTP two-factor codes and QR enrolment |
+| Wapiti | 5 | Web vulnerability scanning |
+| <OWASP Juice Shop / Google Gruyere>, Docker | 5 | Deliberately vulnerable scan target, run locally |
+| pefile | 6 | Parsing Windows PE headers, sections and imports |
+| YARA (yara-python) | 6 | Writing and running signature rules |
+| Procmon.exe (Microsoft Sysinternals) | 6 | Sample file for static triage |
+| requests | 7 | Reading HTTP response headers |
+| ipapi.co | 7 | IP and domain information lookup |
+| Nmap, python-nmap | 7 | Port and service scanning |
+| <add whatever you use in Week 8> | 8 | |
+
+## Use of AI tools

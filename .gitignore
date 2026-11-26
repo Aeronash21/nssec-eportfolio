@@ -221,3 +221,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# secrets
+*.pem
+*.key
+.env
+*.env
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# jupyter 
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
