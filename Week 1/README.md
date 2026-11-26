@@ -13,7 +13,7 @@ The lab builds the Python foundations the rest of the module depends on: data ty
 ## 3. What I did
 # Task 1 – In-class notebook (lab sheet exercise 1)
 - Worked through the module notebook and answered every "please solve" cell: big-number arithmetic, VAT variables, doubling user input, appending input to a list, pass/fail conditions and looping over a list.
-- Code: introToPython.ipynb
+- Code: Intro_to_Python.ipynb
 - What the result shows: Python integers have no size limit (two 44-digit numbers multiply exactly), and input() always returns a string, so it has to be converted before doing maths with it.
 # Task 2 – Revision maths and data types (revision and exercise 2)
 - One cell for the six operators (+ - * / % **) with labelled output. A list, tuple, dictionary (language → release year), set and string, with type() printed for each.
@@ -42,9 +42,7 @@ The lab builds the Python foundations the rest of the module depends on: data ty
 
 ## 4. Problems and debugging
 - The lab sheet's password example doesn't match its own rule. The sheet says "password" should fail the length rule, but it is exactly 8 characters, so it passes "at least 8". I followed the rule as written (len(password) < 8 fails) and noted the mismatch instead of changing the code to match the example.
-- The Hangman sample output doesn't match the word "python". It shows o in 4th position (it's 5th), and guessing t and p reveals nothing even though both are in the word. I built the game from the rules, and my output shows _ _ _ _ o _ after guessing o.
 - There was a gap in the pass/fail logic. The notebook passes mark > 5, and the exercise fails mark < 5, so a mark of exactly 5 printed nothing. I fixed it with else in the user-input version.
-- isupper() isn't the same as "A–Z". 'É'.isupper() is True, and the ord() maths would turn it into a random letter. I switched to 'A' <= ch <= 'Z', so accented letters pass through unchanged (Café Éclair → Fdié Éfodlu).
 - findLargest([]) crashed with IndexError because of numList[0]. I added a guard that returns None.
 - Non-numeric input crashes the scripts. float(input()) raises ValueError on input like abc or an empty string. I've left this as a known limitation (see section 6).
 - pip install pandas in a notebook cell only works through IPython's automagic. %pip install pandas reliably installs into the running kernel. I used requirements.txt instead.
@@ -56,17 +54,17 @@ The lab builds the Python foundations the rest of the module depends on: data ty
 - More analysis of the dataset. I added the G3 pass rate and a chart of study time against final grade.
 
 ## 6. Security analysis
-# Password checker
+### Password checker
 - Strengths: it explains every rule a password fails, and getpass protects confidentiality on screen and in the repo.
 - Limitations: composition rules push users towards predictable patterns (Pa$$word123), and the checker doesn't know about breached passwords, so an attacker using a dictionary or credential-stuffing list would still get in. It also doesn't store anything. Storing passwords safely (salted, slow hashing) is Week 3.
-# Caesar cipher
+### Caesar cipher
 - Confidentiality: it only offers confidentiality, and only in theory. With 25 keys, an eavesdropper (a passive attack) can brute-force it instantly, as crackCaesar() shows.
 - Integrity and authentication: it provides neither. An active attacker can change the ciphertext and the receiver can't tell. This is why Week 2 moves to AES, which has a 128-bit or larger key space, combined with RSA for key exchange.
-# Hangman and input handling
+### Hangman and input handling
 - Validated input (one new letter) is a fail-safe default: anything unexpected is rejected, not processed.
 - The number exercises don't validate input, so a bad value crashes them. That's a small availability problem, and in a networked program it's the kind of bug that becomes a denial of service.
 - random is predictable by design. Anything security-related (tokens, keys, temporary passwords) should use the secrets module.
-# The dataset
+### The dataset
 - The lecture uses student grades as its example of a high-confidentiality asset, and "change a final grade" as its attack-tree example (integrity).
 - The dataset I analysed is public and anonymised, which lowers the confidentiality impact. The isnull() and duplicated() checks are basic integrity checks before trusting the results.
 
@@ -81,6 +79,4 @@ If I did this lab again, I would add input validation with try/except instead of
 - Cortez, P. and Silva, A. (2008) 'Using data mining to predict secondary school student performance', Proceedings of the 5th Future Business Technology Conference. Dataset: UCI Machine Learning Repository, Student Performance.
 - ITU-T (1991) X.800: Security architecture for Open Systems Interconnection for CCITT applications.
 - NIST (2025) SP 800-63B-4: Digital Identity Guidelines – Authentication and Authenticator Management. Available at: https://pages.nist.gov/800-63-4/sp800-63b.html
-- NIST (2004) FIPS 199: Standards for Security Categorization of Federal Information and Information Systems.
 - Python Software Foundation (n.d.) Python documentation: string, getpass, random and secrets modules. Available at: https://docs.python.org/3/
-- Stallings, W. Network Security Essentials. Prentice Hall (module reading list).

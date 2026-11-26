@@ -37,7 +37,7 @@ pip install -r requirements.txt
 jupyter notebook
 ```
 
-- **Week 1:** `introToPython.ipynb` needs `student-mat.csv` (UCI Student Performance dataset, `;`-separated) in the `Week 1` folder. Several cells use `input()`/`getpass()`, so Jupyter will pause and wait for you to type.
+- **Week 1:** `Intro_to_Python.ipynb` needs `student-mat.csv` (UCI Student Performance dataset, `;`-separated) in the `Week 1` folder. Several cells use `input()`/`getpass()`, so Jupyter will pause and wait for you to type.
 
 ## Ethics and safety
 
