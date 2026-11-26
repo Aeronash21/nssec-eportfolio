@@ -8,7 +8,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 
 | Week | Topic | What I built | Key skills | Entry |
 |---|---|---|---|---|
-| 1 | Python foundations and data analysis | <fill in when done> | <fill in> | [Open](Week 1) |
+| 1 | Python foundations and data analysis | Lab exercises in Jupyter, a password strength checker (plus a NIST 800-63B-4 style blocklist check), a Caesar cipher with a brute-force cracker, Hangman, and a pandas analysis of the UCI student dataset | Python basics (types, conditions, loops, functions), input validation, pandas and matplotlib, brute-force attacks | [Open](Week%201/) |
 | 2 | Hybrid encryption (RSA + AES) | | | [Open](week-02-hybrid-encryption/) |
 | 3 | Authentication: passwords, hashing and 2FA | | | [Open](week-03-authentication/) |
 | 4 | Malware: integrity monitoring and worms | | | [Open](week-04-malware-detection/) |
@@ -20,7 +20,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 
 ## Highlights: going beyond the lab sheets
 
-- <Week N: the improvement you made, and a link to the evidence>
+- **Week 1:** showed that the lab sheet's "strong" example `Pa$$word123` passes its composition rules but fails a NIST SP 800-63B-4 style blocklist check, and broke the Caesar cipher automatically by brute force with word scoring ([evidence](Week%201/week1Exercises.ipynb)).
 
 ## Overall evaluation
 
@@ -29,15 +29,15 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 ## How to run the code
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/Aeronash21/nssec-eportfolio.git
+cd nssec-eportfolio
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 jupyter notebook
 ```
 
-<Any week-specific notes, e.g. Week 5 uses OWASP Juice Shop running locally in Docker.>
+- **Week 1:** `introToPython.ipynb` needs `student-mat.csv` (UCI Student Performance dataset, `;`-separated) in the `Week 1` folder. Several cells use `input()`/`getpass()`, so Jupyter will pause and wait for you to type.
 
 ## Ethics and safety
 
@@ -49,6 +49,7 @@ All practical work was carried out on systems I own or on targets built for secu
 - **Worm simulation (Week 4):** the simulation is confined to <a test folder on my own machine / an in-memory model> and makes no network connections.
 - **Secrets:** private keys, TOTP secrets and peppers are excluded from the repository by `.gitignore`. Any keys or passwords shown in screenshots are throwaway test values created for the labs.
 - **Data:** the Week 1 dataset is a public, anonymised research dataset.
+- **Passwords in notebooks:** the Week 1 password checker reads input with `getpass`, so no real password is displayed or saved in notebook outputs. Only made-up test passwords appear in the code.
 
 ## Third-party tools and libraries
 
