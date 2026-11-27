@@ -1,4 +1,4 @@
-# generate_keys.py
+# generateKeys.py
 # makes the receiver's rsa key pair, run once before anything else
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
