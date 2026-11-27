@@ -20,8 +20,8 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 
 ## Highlights: going beyond the lab sheets
 
-- **Week 1:** showed that the lab sheet'gis "strong" example `Pa$$word123` passes its composition rules but fails a NIST SP 800-63B-4 style blocklist check, and broke the Caesar cipher automatically by brute force with word scoring ([evidence](Week%201/week1exercises.ipynb)).
-- - **Week 2:** showed that the lab's AES-CFB lets an attacker turn "pay alice 100" into "pay alice 900" without the key, and that `pickle.loads()` runs attacker-supplied code. Then fixed both with AES-GCM, RSA-PSS signatures and length-prefixed JSON, and tested the new receiver against tampered messages ([evidence](Week%202/week2exercises.ipynb)).
+- **Week 1:** showed that the lab sheet's "strong" example `Pa$$word123` passes its composition rules but fails a NIST SP 800-63B-4 style blocklist check, and broke the Caesar cipher automatically by brute force with word scoring ([evidence](Week%201/week1exercises.ipynb)).
+- **Week 2:** showed that the lab's AES-CFB lets an attacker turn "pay alice 100" into "pay alice 900" without the key, and that `pickle.loads()` runs attacker-supplied code. Then fixed both with AES-GCM, RSA-PSS signatures and length-prefixed JSON, and tested the new receiver against tampered messages ([evidence](Week%202/week2exercises.ipynb)).
 
 ## Overall evaluation
 
@@ -39,7 +39,7 @@ jupyter notebook
 ```
 
 - **Week 1:** `Intro_to_Python.ipynb` needs `student-mat.csv` (UCI Student Performance dataset, `;`-separated) in the `Week 1` folder. Several cells use `input()`/`getpass()`, so Jupyter will pause and wait for you to type.
-- - **Week 2:** private keys are git-ignored (`*.pem`), so generate them first. From the `Week 2` folder run `python3 generate_keys.py`, then `python3 receiver.py` in one terminal and `python3 sender.py` in another. For the improved version run `python3 securekeys.py`, then `python3 securereceiver.py` and `python3 securesender.py` (add `--tamper` to test tamper detection). `week2exercises.ipynb` runs on its own and makes its own keys.
+- **Week 2:** private keys are git-ignored (`*.pem`), so generate them first. From the `Week 2` folder run `python3 generateKeys.py`, then `python3 receiver.py` in one terminal and `python3 sender.py` in another. For the improved version run `python3 securekeys.py`, then `python3 securereceiver.py` and `python3 securesender.py` (add `--tamper` to test tamper detection). `week2exercises.ipynb` runs on its own and makes its own keys.
 
 ## Ethics and safety
 
