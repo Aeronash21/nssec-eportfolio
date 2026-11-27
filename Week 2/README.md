@@ -52,36 +52,32 @@ The lab builds a small hybrid encryption system: a sender encrypts a message wit
 - securereceiver.py reads the length, rejects anything over 1 MB, reads exactly that many bytes, then checks the GCM tag and the PSS signature before printing anything.
 - Code: securekeys.py, securesender.py, securereceiver.py
 - Evidence:
-  - Key files: ![lab key unencrypted, new keys encrypted](evidence/task7-keys.png)
   - Normal message: ![tag and signature ok](evidence/task7-normal.png)
   - Tampered message: ![rejected, gcm tag check failed](evidence/task7-tamper.png)
 - What the result shows:
   - A normal run prints "tag and signature ok" and the message.
   - With --tamper, the receiver prints "rejected: ciphertext or header was changed (gcm tag check failed)". With the lab's CFB version, the same kind of change goes through silently (section 5).
-  - The new private keys start with BEGIN ENCRYPTED PRIVATE KEY, and loading one without the passphrase fails with "Password was not given but private key is encrypted".
 
 ## 4. Problems and debugging
 - Running the lab code printed a CryptographyDeprecationWarning: "CFB has been moved to cryptography.hazmat.decrepit.ciphers.modes.CFB and will be removed from cryptography.hazmat.primitives.ciphers.modes". The library now treats CFB as legacy, which was another reason to move to AES-GCM.
 - sender.py failed with FileNotFoundError: 'public_key.pem' when I ran it before generating the keys, or from a different folder, because the scripts open the .pem files by relative path. The improved scripts build the path from the script's own location (Path(__file__).parent), so they work from any folder.
 - Running sender.py before receiver.py gives ConnectionRefusedError. The receiver must be listening first, and it exits after one message, so it has to be restarted before each test.
-- *.pem is in my .gitignore, so the keys are never committed. That's correct for private keys, but it means anyone cloning the repo has to run generateKeys.py or securekeys.py first. I added this to the How to run section of the main README.
+- *.pem is in my .gitignore, so the keys are never committed. That's correct for private keys, but it means anyone cloning the repo has to run generateKeys.py or securekeys.py first.
 - In testing, a sender that announced 500 bytes but closed after a few crashed securereceiver.py with an unhandled ConnectionError traceback. I caught it so the receiver rejects the message cleanly instead.
-- I also checked the improved receiver against bad input: a declared length of 4,000,000,000 bytes, a pickle payload, a message signed with a different key, and a truncated message. All four are rejected with a clear reason.
-- <Add anything you hit yourself, e.g. a port still in use, or Wireshark not showing a loopback interface.>
 
 ## 5. Going further
 - AES-GCM instead of AES-CFB. Before: with CFB, flipping the bits that turn '1' into '9' in "pay alice 100" made the receiver decrypt "pay alice 900" with no error, even though the attacker never had the key. After: the same change with GCM raises InvalidTag and the message is rejected. The untouched message still decrypts normally.
-- RSA-PSS signature for authenticity and non-repudiation. The sender signs the plaintext with its own private key before encrypting (like PGP), and the receiver checks the signature with sender_public.pem. A message encrypted correctly but signed with a different key is rejected, so knowing the receiver's public key is no longer enough to send messages in someone else's name.
+- RSA-PSS signature for authenticity and non-repudiation. The sender signs the plaintext with its own private key before encrypting (like PGP), and the receiver checks the signature with sender_public.pem.
 - JSON + base64 + a length prefix instead of pickle. Before: a harmless test object made pickle.loads() run a print() call during loading, before any decryption or checks. With os.system in place of print, the same trick would run commands on the receiver. After: json.loads() can only produce plain data, and refuses the same bytes. The length prefix lets the receiver read exactly one message and reject anything over 1 MB. Like Heartbleed in the lecture, the bug class here is trusting a length the other side declares.
 - Passphrase-protected private keys. Before: private_key.pem loads with password=None. After: both new private keys are encrypted and need the passphrase. This matches PGP's private key ring, which stores private keys encrypted under a passphrase.
-- Timing RSA against AES on 1 MB. AES-GCM encrypted 1 MB in 0.35 ms. RSA-OAEP can only take 190 bytes at a time with a 2048-bit key, so it needed 5,264 calls: 0.06 s to encrypt and 1.86 s to decrypt, roughly 5254 times slower. Its output was also 1,347,584 bytes against AES's 1,000,016. This is why real systems use RSA only for the key.
+- Timing RSA against AES on 1 MB. AES-GCM encrypted 1 MB in 0.35 ms. RSA-OAEP can only take 190 bytes at a time with a 2048-bit key, so it needed 5,264 calls: 0.06 s to encrypt and 1.86 s to decrypt. Its output was also 1,347,584 bytes against AES's 1,000,016. This is why real systems use RSA only for the key.
 - Code: week2exercises.ipynb, going further sections, plus the secure scripts
 
 ## 6. Security analysis
 ### CIA triad
 - Confidentiality: provided against a passive eavesdropper. Wireshark shows no plaintext, and the AES-256 key is protected by 2048-bit RSA with OAEP. Limitations: the message length, timing, and who is talking to whom all leak. The lab's private key is stored unencrypted. And there's no forward secrecy: if the private key is stolen later, every message captured in the past can be decrypted.
 - Integrity: not provided by the lab version. CFB is malleable, so an active attacker can change the message in predictable ways without being detected (the pay alice 900 demo). The improved version gets integrity from the GCM tag, which also covers the version label and wrapped key.
-- Availability: weak in the lab version. The receiver handles one connection and exits. It appends data to memory with no size limit, so a sender could exhaust memory just by streaming data. And pickle.loads() lets a malicious payload crash the receiver or take it over. The improved receiver limits messages to 1 MB and rejects malformed input, but still handles only one connection at a time.
+- Availability: weak in the lab version. The receiver handles one connection and exits. It appends data to memory with no size limit, so a sender could exhaust memory just by streaming data. And pickle.loads() lets a malicious payload crash the receiver or take it over. The improved receiver limits messages to 1 MB, but still handles only one connection at a time.
 
 ### X.800 services
 | Service | Lab version | Improved version |
