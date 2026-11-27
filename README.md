@@ -9,7 +9,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 | Week | Topic | What I built | Key skills | Entry |
 |---|---|---|---|---|
 | 1 | Python foundations and data analysis | Lab exercises in Jupyter, a password strength checker (plus a NIST 800-63B-4 style blocklist check), a Caesar cipher with a brute-force cracker, Hangman, and a pandas analysis of the UCI student dataset | Python basics (types, conditions, loops, functions), input validation, pandas and matplotlib, brute-force attacks | [Open](Week%201/) |
-| 2 | Hybrid encryption (RSA + AES) | | | [Open](week-02-hybrid-encryption/) |
+| 2 | Hybrid encryption (RSA + AES) | RSA + AES sender and receiver over TCP, a toy RSA example, then an improved version with AES-GCM, RSA-PSS signatures, length-prefixed JSON instead of pickle, and passphrase-protected keys | RSA/OAEP, AES modes, sockets, Wireshark, X.800 analysis, tamper testing | [Open](Week%202/) |
 | 3 | Authentication: passwords, hashing and 2FA | | | [Open](week-03-authentication/) |
 | 4 | Malware: integrity monitoring and worms | | | [Open](week-04-malware-detection/) |
 | 5 | Web vulnerability scanning | | | [Open](week-05-web-security/) |
@@ -20,7 +20,8 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 
 ## Highlights: going beyond the lab sheets
 
-- **Week 1:** showed that the lab sheet's "strong" example `Pa$$word123` passes its composition rules but fails a NIST SP 800-63B-4 style blocklist check, and broke the Caesar cipher automatically by brute force with word scoring ([evidence](Week%201/week1exercises.ipynb)).
+- **Week 1:** showed that the lab sheet'gis "strong" example `Pa$$word123` passes its composition rules but fails a NIST SP 800-63B-4 style blocklist check, and broke the Caesar cipher automatically by brute force with word scoring ([evidence](Week%201/week1exercises.ipynb)).
+- - **Week 2:** showed that the lab's AES-CFB lets an attacker turn "pay alice 100" into "pay alice 900" without the key, and that `pickle.loads()` runs attacker-supplied code. Then fixed both with AES-GCM, RSA-PSS signatures and length-prefixed JSON, and tested the new receiver against tampered, forged, oversized and truncated messages ([evidence](Week%202/week2exercises.ipynb)).
 
 ## Overall evaluation
 
@@ -38,6 +39,7 @@ jupyter notebook
 ```
 
 - **Week 1:** `Intro_to_Python.ipynb` needs `student-mat.csv` (UCI Student Performance dataset, `;`-separated) in the `Week 1` folder. Several cells use `input()`/`getpass()`, so Jupyter will pause and wait for you to type.
+- - **Week 2:** private keys are git-ignored (`*.pem`), so generate them first. From the `Week 2` folder run `python3 generate_keys.py`, then `python3 receiver.py` in one terminal and `python3 sender.py` in another. For the improved version run `python3 securekeys.py`, then `python3 securereceiver.py` and `python3 securesender.py` (add `--tamper` to test tamper detection). `week2exercises.ipynb` runs on its own and makes its own keys.
 
 ## Ethics and safety
 
@@ -50,6 +52,7 @@ All practical work was carried out on systems I own or on targets built for secu
 - **Secrets:** private keys, TOTP secrets and peppers are excluded from the repository by `.gitignore`. Any keys or passwords shown in screenshots are throwaway test values created for the labs.
 - **Data:** the Week 1 dataset is a public, anonymised research dataset.
 - **Passwords in notebooks:** the Week 1 password checker reads input with `getpass`, so no real password is displayed or saved in notebook outputs. Only made-up test passwords appear in the code.
+- **Week 2:** all traffic stayed on `localhost`. The keys are throwaway test keys, kept out of the repo by `.gitignore`. The pickle demonstration uses a harmless `print()` call, not a real command.
 
 ## Third-party tools and libraries
 
@@ -62,6 +65,7 @@ Lab tasks and any starter code come from the module's weekly lab sheets. Where I
 | pandas, matplotlib | 1 | Data analysis and charts |
 | UCI Student Performance dataset (Cortez & Silva, 2008) | 1 | Dataset for the analysis exercise |
 | cryptography (pyca) | 2 | RSA key pairs and AES encryption |
+| Wireshark | 2 | Capturing and inspecting the sender-receiver traffic |
 | bcrypt | 3 | Salted, slow password hashing |
 | pyotp, qrcode, Pillow | 3 | TOTP two-factor codes and QR enrolment |
 | Wapiti | 5 | Web vulnerability scanning |
