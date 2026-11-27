@@ -15,7 +15,7 @@ The lab builds a small hybrid encryption system: a sender encrypts a message wit
 ### Task 1 – Install cryptography and generate keys
 - Installed the pyca cryptography library with pip and ran generateKeys.py. It creates a 2048-bit RSA key pair with public exponent 65537 and saves private_key.pem (PKCS8, unencrypted) and public_key.pem.
 - Code: generateKeys.py
-- Evidence: ![generate_keys.py output and the unencrypted private key](evidence/task1-keys.png)
+- Evidence: ![generateKeys.py output and the unencrypted private key](evidence/task1-keys.png)
 - What the result shows: the private key file starts with BEGIN PRIVATE KEY, not BEGIN ENCRYPTED PRIVATE KEY, so anyone who can read the file can use the key (improved in Task 7).
 
 ### Task 2 – Run receiver.py, then sender.py, in two terminals

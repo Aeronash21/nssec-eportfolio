@@ -21,7 +21,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 ## Highlights: going beyond the lab sheets
 
 - **Week 1:** showed that the lab sheet'gis "strong" example `Pa$$word123` passes its composition rules but fails a NIST SP 800-63B-4 style blocklist check, and broke the Caesar cipher automatically by brute force with word scoring ([evidence](Week%201/week1exercises.ipynb)).
-- - **Week 2:** showed that the lab's AES-CFB lets an attacker turn "pay alice 100" into "pay alice 900" without the key, and that `pickle.loads()` runs attacker-supplied code. Then fixed both with AES-GCM, RSA-PSS signatures and length-prefixed JSON, and tested the new receiver against tampered, forged, oversized and truncated messages ([evidence](Week%202/week2exercises.ipynb)).
+- - **Week 2:** showed that the lab's AES-CFB lets an attacker turn "pay alice 100" into "pay alice 900" without the key, and that `pickle.loads()` runs attacker-supplied code. Then fixed both with AES-GCM, RSA-PSS signatures and length-prefixed JSON, and tested the new receiver against tampered messages ([evidence](Week%202/week2exercises.ipynb)).
 
 ## Overall evaluation
 
