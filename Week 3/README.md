@@ -151,4 +151,4 @@ NIST SP 800-63B-4 favours length and breach screening over composition rules, an
 - Hunt, T. (n.d.) Pwned Passwords and the range API (k-anonymity). Available at: https://haveibeenpwned.com/Passwords
 - pyca/bcrypt (n.d.) bcrypt documentation and changelog. Available at: https://github.com/pyca/bcrypt
 - PyOTP (n.d.) PyOTP documentation. Available at: https://pyauth.github.io/pyotp/
-- urllib3 (n.d.) Issue 3020: urllib3 v2 and LibreSSL. Available at: https://github.com/urllib3/urllib3/issues/3020gi
+- urllib3 (n.d.) Issue 3020: urllib3 v2 and LibreSSL. Available at: https://github.com/urllib3/urllib3/issues/3020

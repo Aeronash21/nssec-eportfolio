@@ -50,11 +50,11 @@ All practical work was carried out on systems I own or on targets built for secu
 - **Reconnaissance (Week 7):** domain and IP lookups used public registration and geolocation data, plus single HTTP requests to read server headers. No third-party hosts were scanned.
 - **Malware analysis (Week 6):** analysis was static only. The file examined, `Procmon.exe` from Microsoft Sysinternals, is a legitimate signed tool and was never executed. Reputation checks were done by hash lookup rather than by uploading files.
 - **Worm simulation (Week 4):** the simulation is confined to <a test folder on my own machine / an in-memory model> and makes no network connections.
-- **Secrets:** private keys, TOTP secrets and peppers are excluded from the repository by `.gitignore`. Any keys or passwords shown in screenshots are throwaway test values created for the labs.
+- **Secrets:** private keys and TOTP secrets are excluded from the repository by `.gitignore`. Any keys or passwords shown in screenshots are throwaway test values created for the labs.
 - **Data:** the Week 1 dataset is a public, anonymised research dataset.
 - **Passwords in notebooks:** the Week 1 password checker reads input with `getpass`, so no real password is displayed or saved in notebook outputs. Only made-up test passwords appear in the code.
 - **Week 2:** all traffic stayed on `localhost`. The keys are throwaway test keys, kept out of the repo by `.gitignore`. The pickle demonstration uses a harmless `print()` call, not a real command.
-- **Week 3:** all test passwords are made up for the lab. The pepper is read from an environment variable and never written into code or notebook output. The TOTP secret is printed only in masked form, and its QR code is git-ignored and kept out of screenshots. The Have I Been Pwned check sends only the first 5 characters of each password's SHA-1 hash.
+- **Week 3:** all test passwords are made up for the lab. The pepper is read from an environment variable and never written into code or notebook output. The TOTP secret is printed only in masked form, and its QR code is git-ignored and kept out of the repo. The Have I Been Pwned check sends only the first 5 characters of each password's SHA-1 hash.
 
 ## Third-party tools and libraries
 
