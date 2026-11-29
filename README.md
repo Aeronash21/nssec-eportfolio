@@ -10,7 +10,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 |---|---|---|---|---|
 | 1 | Python foundations and data analysis | Lab exercises in Jupyter, a password strength checker (plus a NIST 800-63B-4 style blocklist check), a Caesar cipher with a brute-force cracker, Hangman, and a pandas analysis of the UCI student dataset | Python basics (types, conditions, loops, functions), input validation, pandas and matplotlib, brute-force attacks | [Open](Week%201/) |
 | 2 | Hybrid encryption (RSA + AES) | RSA + AES sender and receiver over TCP, a toy RSA example, then an improved version with AES-GCM, RSA-PSS signatures, length-prefixed JSON instead of pickle, and passphrase-protected keys | RSA/OAEP, AES modes, sockets, Wireshark, X.800 analysis, tamper testing | [Open](Week%202/) |
-| 3 | Authentication: passwords, hashing and 2FA | | | [Open](week-03-authentication/) |
+| 3 | Authentication: passwords, hashing and 2FA | A password meter with entropy estimates, MD5/SHA-256/bcrypt comparison, salt and pepper demo, TOTP 2FA and a complete login system, plus a bcrypt cost benchmark, Have I Been Pwned breach screening and Argon2id | Password hashing (bcrypt, Argon2id), salting and peppering, TOTP, k-anonymity, NIST SP 800-63B-4 | [Open](Week%203/) |
 | 4 | Malware: integrity monitoring and worms | | | [Open](week-04-malware-detection/) |
 | 5 | Web vulnerability scanning | | | [Open](week-05-web-security/) |
 | 6 | Static analysis of a Windows executable | | | [Open](week-06-static-analysis/) |
@@ -22,6 +22,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 
 - **Week 1:** showed that the lab sheet's "strong" example `Pa$$word123` passes its composition rules but fails a NIST SP 800-63B-4 style blocklist check, and broke the Caesar cipher automatically by brute force with word scoring ([evidence](Week%201/week1exercises.ipynb)).
 - **Week 2:** showed that the lab's AES-CFB lets an attacker turn "pay alice 100" into "pay alice 900" without the key, and that `pickle.loads()` runs attacker-supplied code. Then fixed both with AES-GCM, RSA-PSS signatures and length-prefixed JSON, and tested the new receiver against tampered messages ([evidence](Week%202/week2exercises.ipynb)).
+- - **Week 3:** found that my own password meter rated the breached `MyP@ssw0rd` "strong" and rejected a 26-character passphrase, then built a NIST SP 800-63B-4 style check (length plus Have I Been Pwned screening via the k-anonymity API) that reverses both decisions; benchmarked bcrypt cost 10–14 to choose a cost for a ~250 ms login ([evidence](Week%203/week3exercises.ipynb)).
 
 ## Overall evaluation
 
@@ -53,6 +54,7 @@ All practical work was carried out on systems I own or on targets built for secu
 - **Data:** the Week 1 dataset is a public, anonymised research dataset.
 - **Passwords in notebooks:** the Week 1 password checker reads input with `getpass`, so no real password is displayed or saved in notebook outputs. Only made-up test passwords appear in the code.
 - **Week 2:** all traffic stayed on `localhost`. The keys are throwaway test keys, kept out of the repo by `.gitignore`. The pickle demonstration uses a harmless `print()` call, not a real command.
+- **Week 3:** all test passwords are made up for the lab. The pepper is read from an environment variable and never written into code or notebook output. The TOTP secret is printed only in masked form, and its QR code is git-ignored and kept out of screenshots. The Have I Been Pwned check sends only the first 5 characters of each password's SHA-1 hash.
 
 ## Third-party tools and libraries
 
@@ -68,6 +70,8 @@ Lab tasks and any starter code come from the module's weekly lab sheets. Where I
 | Wireshark | 2 | Capturing and inspecting the sender-receiver traffic |
 | bcrypt | 3 | Salted, slow password hashing |
 | pyotp, qrcode, Pillow | 3 | TOTP two-factor codes and QR enrolment |
+| argon2-cffi | 3 | Argon2id comparison with bcrypt |
+| Have I Been Pwned Pwned Passwords API | 3 | Breach screening with k-anonymity |
 | Wapiti | 5 | Web vulnerability scanning |
 | <OWASP Juice Shop / Google Gruyere>, Docker | 5 | Deliberately vulnerable scan target, run locally |
 | pefile | 6 | Parsing Windows PE headers, sections and imports |

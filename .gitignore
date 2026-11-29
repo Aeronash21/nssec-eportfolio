@@ -239,3 +239,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# week 3 secrets
+totp_qr.png
