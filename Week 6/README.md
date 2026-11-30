@@ -28,6 +28,7 @@ The lab triages a Windows executable without running it: identifying it by its h
   The SHA-1 of Procmon.exe is b668c2457efc276ba4e4e42ea6b7e17de335678a. On VirusTotal, the SHA-256 of Procmon.exe returned 0/66 detections and signature details for Microsoft Corporation. A known hash with no detections and a valid Microsoft signature is strong evidence the file is the real tool.
   
   ![VirusTotal result for Procmon.exe](evidence/task1-virustotal.png)
+  ![VirusTotal: every security vendor reports Procmon.exe as undetected](evidence/task1-virustotal-detections.png)
 
 ### Task 2 – Show the avalanche effect
 - Copied Procmon.exe to procmonModified.exe and flipped the lowest bit of the byte at offset 2,130,072 (0x00 → 0x01), then hashed both files.
@@ -131,9 +132,10 @@ The lab triages a Windows executable without running it: identifying it by its h
 | Imphash | bdda4cf97e65f902a900f564a319d8b7 |
 | Source | Official Sysinternals download page (Microsoft) |
 | Type | 32-bit Windows GUI executable, compiled 2 November 2026 |
-| Signature | Authenticode block present (10,032 bytes); its certificates reference Microsoft Code Signing PCA 2024 and Microsoft Time-Stamp PCA 2010 |
-| VirusTotal | <x>/<y> detections |
+| Signature | Authenticode block present (10,032 bytes). VirusTotal verifies it as a valid signature: signer Microsoft Corporation, via Microsoft Code Signing PCA 2024 and Microsoft Root Certificate Authority 2011 |
+| VirusTotal | 0/66 detections |
 | Verdict | Benign |
+![VirusTotal signature details: signed file, valid signature, signer Microsoft Corporation](evidence/task1-virustotal-signature.png)g
 
 Evidence for the verdict:
 - The file came from Microsoft's official page and is signed. The extracted certificate URLs point to Microsoft's own code signing and timestamping authorities.
