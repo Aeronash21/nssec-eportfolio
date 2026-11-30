@@ -13,7 +13,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 | 3 | Authentication: passwords, hashing and 2FA | A password meter with entropy estimates, MD5/SHA-256/bcrypt comparison, salt and pepper demo, TOTP 2FA and a complete login system, plus a bcrypt cost benchmark, Have I Been Pwned breach screening and Argon2id | Password hashing (bcrypt, Argon2id), salting and peppering, TOTP, k-anonymity, NIST SP 800-63B-4 | [Open](Week%203/) |
 | 4 | Malware: integrity monitoring and worms | | | [Open](week-04-malware-detection/) |
 | 5 | Web vulnerability scanning | | | [Open](week-05-web-security/) |
-| 6 | Static analysis of a Windows executable | | | [Open](week-06-static-analysis/) |
+| 6 | Static analysis of a Windows executable | Hashing and avalanche demo, ASCII vs UTF-16LE strings, PE structure and section entropy with pefile, YARA rules tested for true and false positives, and an integrated triage pipeline with IOC extraction and JSON batch output | Static triage, PE format, entropy, YARA, IOCs, threat intelligence lookups | [Open](Week%206/) |
 | 7 | Pen-testing recon and scanning | | | [Open](week-07-penetration-testing/) |
 | 8 | IoT and cloud security | | | [Open](week-08-iot-cloud/) |
 | – | Career readiness | | | [Open](career-readiness/) |
@@ -23,6 +23,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 - **Week 1:** showed that the lab sheet's "strong" example `Pa$$word123` passes its composition rules but fails a NIST SP 800-63B-4 style blocklist check, and broke the Caesar cipher automatically by brute force with word scoring ([evidence](Week%201/week1exercises.ipynb)).
 - **Week 2:** showed that the lab's AES-CFB lets an attacker turn "pay alice 100" into "pay alice 900" without the key, and that `pickle.loads()` runs attacker-supplied code. Then fixed both with AES-GCM, RSA-PSS signatures and length-prefixed JSON, and tested the new receiver against tampered messages ([evidence](Week%202/week2exercises.ipynb)).
 - **Week 3:** found that my own password meter rated the breached `MyP@ssw0rd` "strong" and rejected a 26-character passphrase, then built a NIST SP 800-63B-4 style check (length plus Have I Been Pwned screening via the k-anonymity API) that reverses both decisions; benchmarked bcrypt cost 10–14 to choose a cost for a ~250 ms login ([evidence](Week%203/week3exercises.ipynb)).
+- **Week 6:** built `triage.py`, a static triage pipeline (hashes, strings, IOCs validated with `ipaddress`, and PE structure, entropy, imports, YARA, JSON batch output) ([evidence](Week%206/week6exercises.ipynb)).
 
 ## Overall evaluation
 
@@ -55,6 +56,7 @@ All practical work was carried out on systems I own or on targets built for secu
 - **Passwords in notebooks:** the Week 1 password checker reads input with `getpass`, so no real password is displayed or saved in notebook outputs. Only made-up test passwords appear in the code.
 - **Week 2:** all traffic stayed on `localhost`. The keys are throwaway test keys, kept out of the repo by `.gitignore`. The pickle demonstration uses a harmless `print()` call, not a real command.
 - **Week 3:** all test passwords are made up for the lab. The pepper is read from an environment variable and never written into code or notebook output. The TOTP secret is printed only in masked form, and its QR code is git-ignored and kept out of the repo. The Have I Been Pwned check sends only the first 5 characters of each password's SHA-1 hash.
+- **Week 6:** the only sample is Process Monitor, a benign, Microsoft-signed tool downloaded from the official page; it was analysed statically and never needed to run. The binaries are git-ignored, not redistributed. VirusTotal was searched by hash only, so no file was uploaded.
 
 ## Third-party tools and libraries
 
@@ -75,6 +77,7 @@ Lab tasks and any starter code come from the module's weekly lab sheets. Where I
 | Wapiti | 5 | Web vulnerability scanning |
 | <OWASP Juice Shop / Google Gruyere>, Docker | 5 | Deliberately vulnerable scan target, run locally |
 | pefile | 6 | Parsing Windows PE headers, sections and imports |
+| VirusTotal | 6 | Hash reputation lookup |
 | YARA (yara-python) | 6 | Writing and running signature rules |
 | Procmon.exe (Microsoft Sysinternals) | 6 | Sample file for static triage |
 | requests | 7 | Reading HTTP response headers |
