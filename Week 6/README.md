@@ -135,6 +135,7 @@ The lab triages a Windows executable without running it: identifying it by its h
 | Signature | Authenticode block present (10,032 bytes). VirusTotal verifies it as a valid signature: signer Microsoft Corporation, via Microsoft Code Signing PCA 2024 and Microsoft Root Certificate Authority 2011 |
 | VirusTotal | 0/66 detections |
 | Verdict | Benign |
+
 ![VirusTotal signature details: signed file, valid signature, signer Microsoft Corporation](evidence/task1-virustotal-signature.png)
 
 Evidence for the verdict:
