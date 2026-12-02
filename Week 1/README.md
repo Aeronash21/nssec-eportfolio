@@ -53,6 +53,35 @@ The lab builds the Python foundations the rest of the module depends on: data ty
 - Hiding passwords. I used getpass so a real password never appears in the notebook output pushed to GitHub.
 - More analysis of the dataset. I added the G3 pass rate and a chart of study time against final grade.
 
+## Workshop – CIA case studies
+- Confidentiality: only authorised people can read or receive the information.
+- Integrity: information and systems aren't changed or destroyed without authorisation.
+- Availability: information and systems work when they're needed.
+
+For each case I picked the principle that was most significantly compromised, judged by what actually harmed people, not by how the attackers got in.
+
+| Case | Primary | Why | Secondary | Link to my portfolio |
+|---|---|---|---|---|
+| A. Equifax (2017) | Confidentiality | Attackers exploited an unpatched Apache Struts flaw in a web portal and copied the personal and financial records of about 147 million people. The damage was disclosure, and identity fraud risk lasts for years | Availability: the portal was taken offline. Integrity: trust in the credit records themselves | [Week 5](../Week%205/): a known, patchable web vulnerability is exactly what scanners and patching exist to catch |
+| B. Stuxnet | Integrity | The worm rewrote the code on the controllers that drove the centrifuges, changing their speed while replaying normal readings to the operators. Both the process and the data the operators saw were falsified | Availability: centrifuges were destroyed. Confidentiality: reconnaissance of the plant, and stolen code-signing certificates | [Week 6](../Week%206/): Stuxnet's drivers were signed with stolen certificates, so a valid signature, which I used as evidence that Procmon was benign, isn't proof on its own |
+| C. Dyn DDoS (2016) | Availability | The Mirai botnet of hacked IoT devices flooded Dyn's DNS servers, so names like twitter.com couldn't be resolved and the sites were unreachable, although nothing was stolen or changed | Integrity of the hijacked IoT devices themselves | [Week 3](../Week%203/): Mirai spread by logging in with factory-default usernames and passwords |
+| D. Colonial Pipeline (2021) | Availability | Ransomware hit the company's IT systems, and it shut the pipeline down for several days, causing fuel shortages along the US East Coast | Integrity: files were encrypted without authorisation. Confidentiality: data was also stolen for double extortion | [Week 3](../Week%203/): the reported way in was a leaked password for an old VPN account with no second factor |
+| E. MOVEit (2023) | Confidentiality | The Cl0p gang used a zero-day SQL injection in MOVEit Transfer to steal files from thousands of organisations, including staff data from the BBC and British Airways through their payroll provider | Integrity: a web shell was planted on the servers. Availability: systems were taken offline to patch | [Week 5](../Week%205/): the same A03 Injection class Wapiti found in Juice Shop, fixed by parameterised queries |
+| F. SolarWinds (2020) | Integrity (how), Confidentiality (impact) | The attackers changed SolarWinds' build process so a signed, legitimate Orion update carried a backdoor. That's an integrity failure, but what victims lost was months of secret access to their networks and email | Availability was largely unaffected; the attack was designed to stay quiet | [Week 6](../Week%206/): the backdoored update carried SolarWinds' genuine signature |
+
+### My chosen incident in detail: Colonial Pipeline
+1. Primary impact: availability. The pipeline carries a large share of the East Coast's fuel, and it stopped for several days.
+2. Justification:
+   - The ransomware itself only reached the business IT network, not the systems that physically control the pipeline. The company shut the pipeline down as a precaution, partly because it couldn't bill customers.
+   - What people experienced was fuel shortages and panic buying, which is a loss of availability, and the ransom was paid to get the decryption tool and restore operations.
+   - The case shows that availability can fail through a business decision, without the attacker ever touching the critical system.
+3. Secondary impacts:
+   - Integrity: encrypting files is unauthorised modification.
+   - Confidentiality: the DarkSide group also stole a large amount of data before encrypting, so it could threaten to publish it if the ransom wasn't paid.
+   - Part of the ransom was later recovered by the US Department of Justice. That reduced the financial loss, but it couldn't undo the outage.
+
+What the six cases taught me: the way in is often an integrity or authentication failure (a backdoored update, a reused password, an injection flaw), but the principle that hurts victims most is usually confidentiality or availability. So when I classify an incident I keep the mechanism and the impact separate, as I did for SolarWinds.
+
 ## 6. Security analysis
 ### Password checker
 - Strengths: it explains every rule a password fails, and getpass protects confidentiality on screen and in the repo.

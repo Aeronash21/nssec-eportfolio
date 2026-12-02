@@ -16,7 +16,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 | 6 | Static analysis of a Windows executable | Hashing and avalanche demo, ASCII vs UTF-16LE strings, PE structure and section entropy with pefile, YARA rules tested for true and false positives, and an integrated triage pipeline with IOC extraction and JSON batch output | Static triage, PE format, entropy, YARA, IOCs, threat intelligence lookups | [Open](Week%206/) |
 | 7 | Pen-testing recon and scanning | | | [Open](week-07-penetration-testing/) |
 | 8 | IoT and cloud security | | | [Open](week-08-iot-cloud/) |
-| – | Career readiness | | | [Open](career-readiness/) |
+| – | Career readiness | Three London graduate adverts (Jane Street, Revolut, ThreatAware) chosen to match my Traffic Analyser side project, company research, a skills-gap table linked to portfolio weeks, a four-week development plan and a UKCSC/CyBOK mapping | Career planning, skills-gap analysis, CIA applied to real employers | [Open](Career%20Readiness/) |
 
 ## Highlights: going beyond the lab sheets
 
@@ -25,6 +25,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 - **Week 3:** found that my own password meter rated the breached `MyP@ssw0rd` "strong" and rejected a 26-character passphrase, then built a NIST SP 800-63B-4 style check (length plus Have I Been Pwned screening via the k-anonymity API) that reverses both decisions; benchmarked bcrypt cost 10–14 to choose a cost for a ~250 ms login ([evidence](Week%203/week3exercises.ipynb)).
 - **Week 5:** showed that Wapiti on its own reported only a missing header on Juice Shop, but found a critical SQL injection once pointed at the REST API; wrote a vulnerable Flask page, fixed it with output encoding and a parameterised query, and rescanned to prove the fix, which also exposed a SQL injection Wapiti had missed and gaps in my own CSP ([evidence](Week%205/week5exercises.ipynb)).
 - **Week 6:** built `triage.py`, a static triage pipeline (hashes, strings, IOCs validated with `ipaddress`, and PE structure, entropy, imports, YARA, JSON batch output) ([evidence](Week%206/week6exercises.ipynb)).
+- **Career readiness:** matched three London graduate roles to my Traffic Analyser project, mapped them to UK Cyber Security Council specialisms and CyBOK, and found that Security Operations & Incident Management is my weakest area, so my four-week plan targets it with free PCAP and Boss of the SOC investigations ([evidence](Career%20Readiness/)).
 
 ## Overall evaluation
 
