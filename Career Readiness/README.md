@@ -104,7 +104,7 @@ I'm building Traffic Analyser for my Final Project in Computer Science. It is a 
 - Summary: a good fit for the detection engineering path, and the closest to Traffic Analyser's purpose of finding risky activity in large datasets. The recruitment window closes in December 2026, so this is the one I need to act on now.
 
 ### ThreatAware
-- What they do: a London start-up founded in 2019 by Jon Abbott. It makes a cyber asset management and cyber hygiene platform that connects to an organisation's existing security tools through more than 150 integrations, finds every device, and checks that each one's security controls are working. It grew to over 100 client organisations and became profitable without outside investment. In February 2026 it raised $25 million from One Peak to expand into North America and launch an AI-powered security workspace. It has around 30 staff.
+- What they do: a London start-up co-founded in 2018 by Jon Abbott. It makes a cyber asset management and cyber hygiene platform that connects to an organisation's existing security tools through more than 150 integrations, finds every device, and checks that each one's security controls are working. It grew to over 100 client organisations and became profitable without outside investment. In February 2026 it raised $25 million from One Peak to expand into North America and launch an AI-powered security workspace. It has around 30 staff.
 - Likely security challenges:
   - Supply chain: ThreatAware holds API access to the security tools of more than 100 organisations. A breach of ThreatAware would be a supply-chain incident like SolarWinds or MOVEit from the workshop. Least privilege matters a lot here (read-only API keys, separate secrets for each customer, strict isolation between customers' data).
   - LLM risks: customer data such as device names or log fields could carry text aimed at the model (prompt injection, LLM01 in the OWASP Top 10 for LLM Applications), or the model could reveal one customer's data to another (sensitive information disclosure, LLM02). That's why the advert mentions safety checks and guardrails.
@@ -162,8 +162,42 @@ The core knowledge areas below come from SFIA's mapping of the Council's Cyber C
 
 What the mapping shows: Security Operations & Incident Management is core to two of my three roles, and a survey of the framework found it is the knowledge area most often core to UKCSC specialisms (six of them). It's also the area my portfolio covers least, with no SIEM work and no incident response. That's why weeks 1 and 2 of the plan focus on it. I'll read the CyBOK SOIM knowledge area alongside them, because its sections on misuse and anomaly detection are the theory behind Traffic Analyser.
 
-## Joint reflection (~150 words)
-Comparing the three adverts showed me that security jobs and machine learning jobs are converging. Jane Street wants analysts who write detection code, Revolut wants data-driven risk detection, and ThreatAware wants ML engineers who understand security data. Traffic Analyser sits where all three meet. For my first choice, the Jane Street analyst role, the gap that matters most is investigating real, unlabelled telemetry: my model classifies pre-labelled lab traffic from 2015, while an analyst has to explain every alert and keep false positives down. Free PCAP and Boss of the SOC investigations can close that gap outside university, and a university project could test Traffic Analyser on traffic I capture myself. An evaluated LLM feature closes the ThreatAware gap, and pull requests with CI close the testing gap.
+## Peer discussion
+On 2 December 2026 I swapped career research with a classmate on the module. They chose junior penetration tester, the offensive counterpart to my three defensive and machine learning roles, so our comparison became red team against blue team.
+
+### My partner's path in brief
+- Their adverts:
+  - Cyber Threat Analyst (Penetration Testing) at a financial services firm, through McCabe & Barton (London, hybrid)
+  - Junior Penetration Tester at CGI (remote, UK), which requires Hack The Box CPTS or OSCP and UK security clearance
+  - Graduate Engineer, Security Research and Testing at the UK Telecoms Lab, part of the National Physical Laboratory (Solihull, starting September 2027)
+- They hit the same stale-advert problem I did: Bridewell's and FSP's graduate pen-testing roles had been removed. London graduate pen-testing schemes were scarce, so two of their three roles are outside London.
+- Their main gaps: no Windows or Active Directory work, no Hack The Box, TryHackMe or CTF record, no certification, only one web page tested, and reports written for a marker rather than a client.
+
+### Feedback I received, and what I changed
+1. Apply to Jane Street now, not in January. The role is rolling and has been open since 14 August 2026, and Traffic Analyser and my Week 6 YARA rules are already strong evidence. Changed: week 1 of the plan now applies to Jane Street and Revolut by 11 December.
+2. Lighten week 4. It packed a model card, an LLM feature and five prompt-injection tests into New Year week, alongside my final project, and ThreatAware has no deadline. Changed: the LLM work moved to February 2027.
+3. Swap part of the Splunk week for Microsoft's free SC-200 learning path. The Tier 1 SOC adverts I'd fall back on name Microsoft Sentinel and Defender, not Splunk. Changed: week 2 now includes the Sentinel modules.
+4. Lead each company section with its summary, since the brief asks for 2–3 sentences per company. Changed: each company section now opens with its summary.
+
+What they noticed that I hadn't: my skills-gap table had no Windows or Active Directory row at all. Most corporate incidents happen on Windows estates, and all my work so far has been on a Mac and lab datasets. I've added the row. They also picked Traffic Analyser as my standout strength: a detection system built end to end, sitting where my three adverts meet. They noted that I discuss its weaknesses (the threshold trade-off, the 2015 data, adversarial evasion) the way an employer would.
+
+### Feedback I gave
+1. Don't pay for a certification yet. Only CGI requires one, and graduate roles usually include training. Build free evidence first: a Hack The Box or TryHackMe profile and CTF write-ups.
+2. Go beyond web apps. CGI tests infrastructure and the UK Telecoms Lab wants a deep understanding of networks, so the shared lab and more Wireshark work matter more than another web scan.
+3. Rewrite the Week 5 report for a client. CGI asks for technical reports with executive summaries, so add a summary a manager could act on and a risk rating for each finding.
+4. Check security clearance eligibility now. CGI and the UK Telecoms Lab both require clearance, and the rules include residency history.
+
+### Skills we both need to develop
+| Skill | Why I need it | Why my partner needs it | How we'll build it (free) | Target |
+|---|---|---|---|---|
+| Windows, PowerShell and Active Directory | Tier 1 SOC adverts ask for Sentinel and Defender, and most corporate incidents happen on Windows; my work so far is on a Mac and lab datasets | McCabe & Barton asks for Windows and PowerShell, and CGI's infrastructure tests mean attacking Active Directory | A shared purple-team lab: a Windows Server evaluation domain controller and one Windows client. They run attacks such as Kerberoasting and BloodHound mapping; I collect the logs with Sysmon and write Sigma rules that catch them. If neither laptop can run Windows VMs, we use TryHackMe's hosted Active Directory rooms. I add the SC-200 learning path | One attack and its matching detection written up by 31 Jan 2027 |
+| Practice on realistic, unscripted systems | Traffic Analyser learnt from labelled 2015 lab data, while analysts face unlabelled telemetry | The UK Telecoms Lab lists CTF experience as desirable and McCabe & Barton lists TryHackMe or Hack The Box activity; they've only scanned their own page | CTFs as a pair: jeopardy CTFs mix web and exploitation (their side) with forensics and log analysis (mine), so each of us learns the other's categories. Free sources: events on CTFtime, Hack The Box's free active machines, Boss of the SOC v3 | One CTF a month from January 2027, with a write-up in each portfolio |
+| Explaining findings out loud | My gap table says "written, not spoken", and Jane Street wants analysts who can explain security trade-offs | CGI expects client progress calls and debriefs | Mock debriefs: they present a pen-test finding to me playing a non-technical manager, and I present an incident report to them. Five minutes each, then we swap feedback. Then a 10-minute talk at a seminar, student society or OWASP London chapter meeting | One mock debrief each before 20 Dec 2026; my talk on 28 Feb 2027 |
+
+All attacks stay inside our own lab or on platforms that give permission, because under the Computer Misuse Act 1990 unauthorised access is a criminal offence.
+
+## Joint reflection
+Comparing my three detection and machine learning roles with my partner's junior penetration tester path showed us that attack and defence are converging. My adverts want analysts who write detection code; theirs want testers who explain findings to clients and tune detections. We found the same gaps from opposite sides: neither of us has Windows or Active Directory experience, we have only practised on clean lab data or a single web page, and we both write better than we present. For my first choice, Jane Street, the gap that matters most is investigating real, unlabelled telemetry, because Traffic Analyser learnt from labelled 2015 data and an analyst has to explain every alert. My partner noticed that my table left out Windows, that SOC adverts name Sentinel, not Splunk, and that waiting to apply for a rolling role was a risk. We'll close these gaps as a red and blue pair, with a shared lab, monthly CTFs and mock debriefs.
 
 ## Limitations and trade-offs
 - Adverts are snapshots: two of the adverts I first picked disappeared during the search, and the dates on aggregator sites were relative or missing. The three adverts above were checked on the employers' own pages or with a dated listing on 2 December 2026.
