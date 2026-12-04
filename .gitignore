@@ -248,3 +248,5 @@ Week 6/samples/
 
 # week 4 lab folder
 Week 4/lab/
+*.zip
+__MACOSX/
