@@ -10,7 +10,7 @@ The lab covers the first two phases of a penetration test: reconnaissance (findi
 Targets, and why I was allowed to use them:
 - python.org: passive lookups only, through public registries and third-party services (DNS, certificate transparency logs, an IP lookup service), plus one normal web request for its headers, the same as visiting the site.
 - 127.0.0.1: my own Mac, including a small test web server the notebook starts on port 8080.
-- scanme.nmap.org: the Nmap project's test server, which anyone may scan as long as they don't hammer it. I ran one scan of 100 ports.
+- scanme.nmap.org: the Nmap project's test server, which anyone may scan as long as they don't hammer it. I scanned ports 1–100 twice, once sequentially and once concurrently, to time them.
 
 No other third-party systems were scanned. Scanning without permission is an offence under the Computer Misuse Act 1990.
 
@@ -188,7 +188,7 @@ My connect scan was fast and invisible in the web server's log, but every connec
 
 ### CIA
 - Confidentiality: recon is mostly a confidentiality problem for the target. Version numbers, internal hostnames, suppliers and network layout all leak, and each one makes the next attack cheaper.
-- Availability: aggressive scanning can overload fragile services, which is why scanme.nmap.org asks people not to hammer it and why I scanned only 100 ports, once.
+- Availability: aggressive scanning can overload fragile services, which is why scanme.nmap.org asks people not to hammer it. That's why I kept to ports 1–100, scanned twice (once each way) only to compare timings.
 - Integrity: none of these techniques change anything, so integrity isn't directly affected.
 
 ### Ethics and legality

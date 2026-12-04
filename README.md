@@ -14,7 +14,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 | 4 | Malware: integrity monitoring and worms | SHA-256 baseline that caught a same-size, timestamp-reset edit a metadata check missed; signature scanner tested on labelled samples (sheet patterns: precision 0.17, recall 0.2) with improved patterns and a heuristic score; worm simulation of scan rate, local-subnet scanning and containment; connection and integrity monitor; HMAC-signed baseline, auto-restore and watch mode | Hashing and integrity, signature vs heuristic vs behavioural detection, false positives and negatives, worm propagation, HMAC, defence in depth | [Open](Week%204/) |
 | 5 | Web vulnerability scanning | Default vs guided Wapiti scans of a local OWASP Juice Shop (the guided scan found a critical SQL injection the default one missed), findings mapped to the OWASP Top 10 (2021), manual verification and a pen-test style report, plus a deliberately vulnerable Flask page scanned, fixed and rescanned, and a security header check | Black-box scanning, OWASP Top 10, XSS and SQL injection fixes, security headers, pen-test reporting | [Open](Week%205/) |
 | 6 | Static analysis of a Windows executable | Hashing and avalanche demo, ASCII vs UTF-16LE strings, PE structure and section entropy with pefile, YARA rules tested for true and false positives, and an integrated triage pipeline with IOC extraction and JSON batch output | Static triage, PE format, entropy, YARA, IOCs, threat intelligence lookups | [Open](Week%206/) |
-| 7 | Pen-testing recon and scanning | Passive recon of python.org (DNS, TXT vendor clues, 77 subdomains from certificate logs) and a black box header check; TCP connect scanner with a known open port, banner grabbing and service names; comparison with nmap -sV; methodology mapping; concurrent scanning (47.6x faster on a real network), a 27-port accuracy check against netstat, and a security-headers audit | Pen-test phases, passive vs active recon, connect vs SYN scans, service detection, detection and noise, Computer Misuse Act | Open |
+| 7 | Pen-testing recon and scanning | Passive recon of python.org (DNS, TXT vendor clues, 77 subdomains from certificate logs) and a black box header check; TCP connect scanner with a known open port, banner grabbing and service names; comparison with nmap -sV; methodology mapping; concurrent scanning (47.6x faster on a real network), a 27-port accuracy check against netstat, and a security-headers audit | Pen-test phases, passive vs active recon, connect vs SYN scans, service detection, detection and noise, Computer Misuse Act | [Open](Week%207/) |
 | 8 | IoT and cloud security | | | [Open](week-08-iot-cloud/) |
 | – | Career readiness | Three London graduate adverts (Jane Street, Revolut, ThreatAware) chosen to match my Traffic Analyser side project, company research, a skills-gap table linked to portfolio weeks, a four-week development plan and a UKCSC/CyBOK mapping | Career planning, skills-gap analysis, CIA applied to real employers | [Open](Career%20Readiness/) |
 
@@ -26,7 +26,7 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 - **Week 4:** showed that an attacker who edits the baseline CSV can hide an infection from a plain integrity checker, and that signing the baseline with an HMAC detects the tampering straight away ([evidence](Week%204/week4exercises.ipynb)).
 - **Week 5:** showed that Wapiti on its own reported only a missing header on Juice Shop, but found a critical SQL injection once pointed at the REST API; wrote a vulnerable Flask page, fixed it with output encoding and a parameterised query, and rescanned to prove the fix, which also exposed a SQL injection Wapiti had missed and gaps in my own CSP ([evidence](Week%205/week5exercises.ipynb)).
 - **Week 6:** built `triage.py`, a static triage pipeline (hashes, strings, IOCs validated with `ipaddress`, and PE structure, entropy, imports, YARA, JSON batch output) ([evidence](Week%206/week6exercises.ipynb)).
-- **Week 7:** my scanner and nmap found the same open ports, but the port registry called AirPlay "commplex-main". nmap identified it as RTSP, and my banner grab exposed an AirTunes version on a service listening to my whole Wi-Fi network, which I then checked against the 2025 AirBorne vulnerabilities (evidence).
+- **Week 7:** my scanner and nmap found the same open ports, but the port registry called AirPlay "commplex-main". nmap identified it as RTSP, and my banner grab exposed an AirTunes version on a service listening to my whole Wi-Fi network, which I then checked against the 2025 AirBorne vulnerabilities ([evidence](Week%207/week7exercises.ipynb)).
 - **Career readiness:** matched three London graduate roles to my Traffic Analyser project, mapped them to UK Cyber Security Council specialisms and CyBOK, and found that Security Operations & Incident Management is my weakest area, so my four-week plan targets it with free PCAP and Boss of the SOC investigations ([evidence](Career%20Readiness/)).
 
 ## Overall evaluation
@@ -53,9 +53,6 @@ jupyter notebook
 
 All practical work was carried out on systems I own or on targets built for security testing, in line with the module's ethics guidance and the UK Computer Misuse Act 1990.
 
-- **Scanning (Weeks 5 and 7):** port scans were run only against my own machine (`127.0.0.1`). Web vulnerability scans with Wapiti were run only against deliberately vulnerable training apps (<OWASP Juice Shop running locally in Docker / my own Google Gruyere instance>), never against public websites.
-- **Malware analysis (Week 6):** analysis was static only. The file examined, `Procmon.exe` from Microsoft Sysinternals, is a legitimate signed tool and was never executed. Reputation checks were done by hash lookup rather than by uploading files.
-- **Worm simulation (Week 4):** the simulation is confined to <a test folder on my own machine / an in-memory model> and makes no network connections.
 - **Secrets:** private keys and TOTP secrets are excluded from the repository by `.gitignore`. Any keys or passwords shown in screenshots are throwaway test values created for the labs.
 - **Data:** the Week 1 dataset is a public, anonymised research dataset.
 - **Passwords in notebooks:** the Week 1 password checker reads input with `getpass`, so no real password is displayed or saved in notebook outputs. Only made-up test passwords appear in the code.
@@ -64,7 +61,7 @@ All practical work was carried out on systems I own or on targets built for secu
 - **Worm simulation (Week 4):** the simulation is an in-memory model made of random numbers (wormsim.py) and makes no network connections. The "malicious" samples are inert text files that stop themselves if run, and the scanner only reads them. The connection monitor was tested only with connections from my notebook to itself on 127.0.0.1.
 - **Week 5:** only my own local Juice Shop (bound to 127.0.0.1) and my own Flask page were scanned; I didn't scan the shared public demo instances. The vulnerable Flask page only listens on 127.0.0.1 with debug mode off. Manual XSS checks used a harmless `alert(1)` payload. Wapiti's SSRF module contacts its own server (wapiti3.ovh) to collect results, so it can be disabled with `-m "-ssrf"` where outside traffic isn't allowed.
 - **Week 6:** the only sample is Process Monitor, a benign, Microsoft-signed tool downloaded from the official page; it was analysed statically and never needed to run. The binaries are git-ignored, not redistributed. VirusTotal was searched by hash only, so no file was uploaded.
-- **Reconnaissance and scanning (Week 7):** domain lookups used public DNS, certificate transparency logs and IP lookup data, plus one normal HTTP request to python.org to read its headers. Port scans were limited to my own machine and one 100-port scan of scanme.nmap.org, which the Nmap project allows anyone to scan.
+- **Reconnaissance and scanning (Week 7):** domain lookups used public DNS, certificate transparency logs and IP lookup data, plus one normal HTTP request to python.org to read its headers. Port scans were limited to my own machine and scanme.nmap.org, which the Nmap project allows anyone to scan. There I scanned ports 1–100 twice, once sequentially and once concurrently, to compare timings.
 
 ## Third-party tools and libraries
 
@@ -74,7 +71,7 @@ Lab tasks and any starter code come from the module's weekly lab sheets. Where I
 |---|---|---|
 | Python 3 standard library (`socket`, `hashlib`, `os`, `re`, `pickle`, …) | 1–7 | Networking, hashing, file handling, pattern matching |
 | Jupyter Notebook | 1+ | Running and documenting code with outputs |
-| pandas, matplotlib | 1 | Data analysis and charts |
+| pandas, matplotlib | 1, 4 | Data analysis and charts |
 | UCI Student Performance dataset (Cortez & Silva, 2008) | 1 | Dataset for the analysis exercise |
 | cryptography (pyca) | 2 | RSA key pairs and AES encryption |
 | Wireshark | 2 | Capturing and inspecting the sender-receiver traffic |
@@ -82,6 +79,7 @@ Lab tasks and any starter code come from the module's weekly lab sheets. Where I
 | pyotp, qrcode, Pillow | 3 | TOTP two-factor codes and QR enrolment |
 | argon2-cffi | 3 | Argon2id comparison with bcrypt |
 | Have I Been Pwned Pwned Passwords API | 3 | Breach screening with k-anonymity |
+| lsof, psutil | 4 | Listing network connections for the monitoring prototype |
 | Wapiti | 5 | Web vulnerability scanning |
 | OWASP Juice Shop, Docker (Colima) | 5 | Deliberately vulnerable scan target, run locally on 127.0.0.1 |
 | Flask, MarkupSafe | 5 | Vulnerable and fixed test page |
@@ -92,6 +90,9 @@ Lab tasks and any starter code come from the module's weekly lab sheets. Where I
 | requests | 7 | Reading HTTP response headers |
 | ipapi.co | 7 | IP and domain information lookup |
 | Nmap, python-nmap | 7 | Port and service scanning |
+| crt.sh | 7 | Searching certificate transparency logs for subdomains |
+| Google Public DNS (DNS-over-HTTPS) | 7 | DNS record lookups without querying the target directly |
+| IANA WHOIS / RDAP | 7 | Domain registration lookups |
 | <add whatever you use in Week 8> | 8 | |
 
 ## Use of AI tools

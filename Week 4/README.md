@@ -96,6 +96,26 @@ The evidence for every task is the saved output in week4exercises.ipynb, run on 
   - Overall: 1 true positive, 5 false positives, 4 false negatives and 2 true negatives. That's a precision of 0.17, recall of 0.2 and a false positive rate of 0.71: most alarms were wrong, and most of the malware got through.
   - The three XOR copies do exactly the same thing, but their SHA-256 hashes are completely different (4ab75b75..., 236e3b5b..., 568c6fd4...), so a blocklist of known-bad hashes would miss them as well.
   - health_check.py really does open a socket, but it calls its variable s, so s.connect( doesn't match socket.connect. Signatures depend on exact spelling, which works against them for malware too.
+- Improved patterns and a heuristic score, on the same 12 samples (beyond the sheet). The improved patterns look for combinations and hiding tricks instead of single calls:
+  - exec or eval given decoded data
+  - \_\_import\_\_ called with a string
+  - getattr on \_\_builtins\_\_
+  - "ex" + "ec" string building
+
+  The heuristic adds up weighted clues and only reports a total of 5 or more.
+- Code: sigscan.py (improvedSignatures, heuristicScore); week4exercises.ipynb, section 3
+- What the result shows:
+
+| method | TP | FP | FN | TN | precision | recall | false positive rate |
+|---|---|---|---|---|---|---|---|
+| sheet signatures | 1 | 5 | 4 | 2 | 0.17 | 0.2 | 0.71 |
+| improved patterns | 5 | 1 | 0 | 6 | 0.83 | 1.0 | 0.14 |
+| heuristic score of 5 or more | 4 | 1 | 1 | 6 | 0.80 | 0.8 | 0.14 |
+
+  - The improved patterns caught all five droppers, including the obfuscated one and the three XOR copies, and stopped flagging the four benign files that only had ordinary calls.
+  - The decoy still fooled both improved methods. It contains the suspicious strings without doing anything, and text matching can't tell the difference.
+  - The heuristic missed the plain dropper, which scored 4, just under the threshold.
+  - I wrote the improved patterns after seeing my samples, so these figures flatter them. A fair test would use malware they weren't designed around.
 
 ### Task 4 – Worm propagation simulation
 - wormsim.py models a /20 network: 4,096 addresses in 16 subnets. 1,000 hosts are packed into 5 of the subnets and the rest are empty, like a real organisation's address space. 35% of hosts (350) are vulnerable. One host starts infected, and every step each infected host probes some addresses. A probe that hits a vulnerable, uninfected host infects it.
@@ -144,11 +164,108 @@ The evidence for every task is the saved output in week4exercises.ipynb, run on 
 - The sheet's eval( pattern matched inside ast.literal_eval(, because the regex has no word boundary. My improved patterns use \b word boundaries and look for combinations of features rather than single calls.
 
 ## 5. Going further
-- HMAC-signed baseline:
+- HMAC-signed baseline (notebook 6a):
   - Before the attack the signature was valid.
   - "Malware" then replaced app.py's recorded hash in baseline.csv with the hash of the infected file. The plain check then raised no alert for app.py, so the infection was hidden.
   - The HMAC check failed straight away, because the tampered CSV no longer matched its tag, and it was valid again once the genuine baseline was put back.
   - The baseline is only trustworthy if it's protected. This is the same idea as the audit chain in my mini-project: stored records are only useful if tampering with them can be detected.
-- Auto-restore from a clean backup, with logging:
+- Auto-restore from a clean backup, with logging (notebook 6b):
   - restoreChanges restored app.py, config.ini and report.csv, and quarantined dropper.py (moved, not deleted, so it could still be analysed). A recheck showed every file back to its baseline hash. notes.txt was still flagged as metadata only, correctly.
   - It only restores from a backup copy whose hash matches the baseline. When app.py was infected again and its backup poisoned too, the log shows "restore-refused: backup copy does not match baseline". After the backup was repaired, the restore went through.
+  - Every action is in restore.log with a timestamp, so nothing is overwritten silently.
+- False-positive rate on a real codebase (notebook 6c): I scanned my own portfolio, 22 code files that are all my own lab work, so every match is a false positive.
+
+| method | files flagged | false positive rate |
+|---|---|---|
+| sheet signatures | 9 | 0.41 |
+| improved patterns | 1 | 0.05 |
+| heuristic score of 5 or more | 1 | 0.05 |
+
+  - Seven of the sheet's nine hits were just import os, in Weeks 2, 3 and 4. Another was base64.b64decode in my Week 2 secure receiver, which decodes the received message.
+  - The improved patterns and the heuristic each flagged only one file (a false positive rate of 0.05): the Week 4 notebook itself, which contains the dropper samples as text. That's the same problem real antivirus has with security tools and test files.
+  - Suggested better patterns:
+    - drop import os entirely
+    - match exec or eval only when given decoded data (base64, codecs, zlib, marshal, bytes.fromhex)
+    - flag \_\_import\_\_ called with a string
+    - flag getattr on \_\_builtins\_\_
+    - flag "ex" + "ec" style string building
+    - flag a socket connection followed by a shell (subprocess, os.dup2, pty.spawn)
+- Watch mode (notebook 6d): integrity.watch re-checks every 2 seconds, verifying the HMAC first. A background thread changed notes.txt 3 seconds in. Rounds 1 and 2 reported all files matching, and round 3 (4 seconds in) reported MODIFIED notes.txt. A change is only caught at the next check, so the interval is the window an attacker gets.
+
+## 6. Security analysis
+### Strengths
+- Hashing caught every content change, including the stealth edit to config.ini that kept its size and had its timestamp reset. It also ignored the timestamp-only touch on notes.txt, so there was no false alarm.
+- The HMAC made the baseline tamper-evident. The edit that hid app.py's infection from the plain check was caught straight away.
+- The restore is careful. It checks each backup copy against the baseline before using it, and refused the poisoned copy of app.py. It quarantines new files rather than deleting them, and logs every action.
+- The improved patterns and the heuristic caught the obfuscated and XOR droppers that the sheet's signatures missed. They also cut false positives on my own code from 9 files to 1.
+- The connection monitor looks at behaviour, not code, so a worm that rewrites itself every generation would still be flagged when it fans out.
+- The worm simulation put numbers on containment choices instead of guessing, including the finding that failure-based isolation barely slows a subnet scanner.
+
+### Limitations
+- The baseline and its key live on the machine they protect. Section 6a showed what happens when malware edits the baseline: it records the infected file's hash as the expected one, and the plain checker reports everything clean. The HMAC stops that, because the CSV can't be changed without the key. But my key is in my own home folder, so malware running as me could read it and re-sign a tampered baseline. Stronger options:
+  - keep the key, or the whole baseline, on another machine or on read-only or offline media
+  - sign with a private key that never touches the monitored machine, so it only holds the public key for verifying
+  - send results to a separate server that only accepts appended entries
+- A kernel-level rootkit would defeat the checker completely. My checker trusts the operating system: every read, stat and directory listing goes through system calls, and a kernel rootkit sits underneath them.
+  - It can return the original clean bytes whenever a file is read, while the system runs the infected version.
+  - It can hide its own files from directory listings.
+  - It can fake the timestamps.
+
+  Every hash would match and no new file would appear. The check has to run from somewhere the rootkit doesn't control:
+  - boot from trusted external media (a live USB) and hash the disk while the installed system isn't running
+  - take the disk out and check it on a clean machine
+  - check from the hypervisor, for virtual machines
+  - use measured or secure boot with a TPM, which records what loaded before the operating system
+- The signatures and heuristic were tuned on samples I wrote myself, so they're likely to overfit. The decoy still fools them, and the heuristic's threshold trades missed droppers against false alarms.
+- The monitor's limit of 20 destinations would fire on an ordinary browser or sync client. On macOS without sudo, lsof only shows my own processes.
+- Watch mode only notices a change at the next check, so the interval is the attacker's window. It only sees files, not malware running in memory.
+- The worm model is simplified: hosts are spread evenly within their subnets, nobody patches during the outbreak, and there are no network delays or bandwidth limits.
+
+### What an attacker could still do
+- Infect the system before the baseline is taken, so the baseline trusts the malware.
+- Edit integrity.py itself, which isn't in its own baseline. The checker needs protecting too, for example by running it from read-only media.
+- Poison the backups. My restore refuses a copy that doesn't match the baseline, but it can't create a clean one.
+- Run "fileless" malware entirely in memory, so no file ever changes.
+- Use a slow or hit-list worm that stays under every threshold here: under 20 connections, under 15 new destinations a round, and few failed probes.
+- Put a few suspicious strings into harmless files, like the decoy, to flood defenders with false alarms.
+
+### CIA
+- Integrity: every tool here mainly protects integrity, since malware's first move is usually to change files, and the HMAC protects the integrity of the detector's own data.
+- Availability: worms use up bandwidth and CPU, and the restore puts damaged files back into service.
+- Confidentiality: droppers usually exist to install something that steals data, and the connection monitor is one of the few checks here that might notice data leaving.
+
+### Design principles
+- Defence in depth (which layer each tool is):
+
+| tool | layer | why |
+|---|---|---|
+| Integrity checker | Detection | finds changes after they have happened |
+| HMAC on the baseline | Detection (of attacks on the detector) | stops the evidence being quietly rewritten |
+| Auto-restore and quarantine | Recovery (and containment) | puts files back to a known-good state and isolates the dropper |
+| Signature and heuristic scanner | Prevention when run on files before they're opened (downloads, email attachments); detection when sweeping existing files | the same tool at a different point in time |
+| Connection monitor | Detection | spots worm-like behaviour while it's happening |
+| Rate limiting and scan isolation (worm simulation) | Prevention and containment | limit how far an infection spreads |
+| Denying ordinary users write access to programs (lecture) | Prevention | the infection can't modify programs in the first place |
+
+- Least privilege: the lecture's advice to deny ordinary users write access to programs is the cheapest defence here, because malware running as me then can't alter system programs. The HMAC key is readable only by my user. The monitor runs without root: it sees less, but it isn't a high-value target itself.
+- Separation of privilege: the system being checked shouldn't hold everything needed to fake the check. That's why the key and baseline belong on another machine or on read-only media.
+- Fail-safe defaults: the restore refuses a backup it can't verify instead of copying it anyway, and watch mode stops trusting the baseline the moment its HMAC fails.
+- Complete mediation: the HMAC is checked on every round, not once at the start, and every restore re-checks the backup's hash.
+- Psychological acceptability: a rule set that flagged 41% of my own files would quickly be ignored, so cutting false positives matters as much as catching malware.
+
+## 7. Reflection
+The clearest lesson was how little the obvious checks are worth. My stealth edit kept its size and timestamp, so a check based on metadata saw nothing, while touching a file without changing it would have raised a false alarm. The sheet's signature scanner did worse than I expected: on my 12 samples it was wrong more often than right, flagging a safe calculator because ast.literal_eval contains "eval(", and missing every dropper that took ten seconds of effort to disguise. Three copies of the same XOR dropper had three unrelated hashes. That made the lecture's point about polymorphism concrete: anything that matches exact bytes, whether a hash or a regex, is beaten by changing the bytes. The improved patterns and the heuristic score did much better, but I wrote them after seeing the samples, so I'd expect them to do worse on real malware.
+
+The worm simulation gave numbers to the lecture's S-curve and target discovery strategies. Scanning a dense local subnet was worth as much as doubling the scan rate. The containment results surprised me most: isolating hosts after 10 failed probes stopped the random worm at 8%, but barely slowed the local-subnet worm, because it rarely fails. A defence tuned to the noisiest attacker doesn't catch the careful one. My connection monitor has the same weakness: it catches a burst of 30 connections, but not a worm that adds 10 a round.
+
+The HMAC extension changed how I think about the whole lab. Every detector depends on some data it has to trust: the baseline, the backup, the key, even the operating system it asks. When the "malware" edited my CSV, the checker happily reported everything clean, and only the HMAC noticed. A kernel rootkit would sit underneath even that. So defence in depth isn't only about stacking prevention, detection and recovery. Each layer also has to be protected from the thing it's watching, which here means keeping the baseline, the key and ideally the check itself off the machine being checked.
+
+## References
+- Networks and Systems Security (2026) Week 4 lecture (Malicious Software) and lab sheet. Goldsmiths, University of London.
+- MITRE ATT&CK (n.d.) Indicator Removal: Timestomp (T1070.006). Available at: https://attack.mitre.org/techniques/T1070/006/
+- Krawczyk, H., Bellare, M. and Canetti, R. (1997) HMAC: Keyed-Hashing for Message Authentication. RFC 2104. Available at: https://www.rfc-editor.org/rfc/rfc2104
+- NIST (2015) FIPS 180-4, Secure Hash Standard (SHS). Available at: https://csrc.nist.gov/pubs/fips/180-4/upd1/final
+- Staniford, S., Paxson, V. and Weaver, N. (2002) How to 0wn the Internet in Your Spare Time. Proceedings of the 11th USENIX Security Symposium.
+- Williamson, M. M. (2002) Throttling Viruses: Restricting Propagation to Defeat Malicious Mobile Code. Proceedings of the 18th Annual Computer Security Applications Conference (ACSAC).
+- NIST (2013) SP 800-83 Rev. 1, Guide to Malware Incident Prevention and Handling for Desktops and Laptops. Available at: https://csrc.nist.gov/pubs/sp/800/83/r1/final
+- Python Software Foundation (n.d.) hashlib, hmac and os.utime documentation. Available at: https://docs.python.org/3/library/hashlib.html
