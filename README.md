@@ -34,7 +34,33 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 
 ## Overall evaluation
 
-<Written at the end: the themes across the weeks, what the labs taught you about network and system security, trade-offs you kept running into, and what you'd do next.>
+The theme that ran through almost every week is the gap between what a security check measures and what actually matters:
+- The lab sheet's password rules rated Pa$$word123 strong (Week 1), and my own meter rated MyP@ssw0rd strong even though it appears in 26,614 breaches (Week 3).
+- The sheet's malware signatures had a precision of 0.17 (Week 4).
+- Wapiti's default scan of an application built to be vulnerable reported almost nothing, just a missing CSP and plain HTTP (Week 5).
+- The port registry called AirPlay "commplex-main" (Week 7).
+- In Week 9, the model with the strongest refusals turned down every direct request for a secret, but recited its whole system prompt, secret included, when asked to repeat it.
+
+Each check did what it was designed to do. The design measured the wrong thing. The habit I've taken from this is to test the check itself, against cases where I know the right answer, including ones built to fool it. That's how I confirmed my scanner against netstat in Week 7, found that a checker written the obvious way passed all 10 broken inputs in Week 8, and caught the bug in my own poisoning score in Week 9.
+
+The second theme is trust. Several of the worst problems came from data being treated as instructions: pickle running attacker code (Week 2), SQL injection and XSS (Week 5), and prompt injection (Week 9). The first two have fixes that work by construction, JSON instead of pickle and parameterised queries. Week 9 showed there's no equivalent for language models, so the defence has to be architectural: keep untrusted text away from anything that can act. The same question kept coming back in detection, because every detector trusts something:
+- The Week 4 integrity checker trusted its baseline, and reported everything clean after the baseline was edited, until the HMAC caught it.
+- The Week 8 checker trusts the inventory it's given.
+
+Integrity was the property most often missing. The Week 2 design encrypted messages but let an attacker change "100" to "900" without the key.
+
+The trade-offs I kept running into:
+- Security against usability: bcrypt cost 12 at 170 ms rather than 13 at 338 ms, and composition rules that push people towards reusing passwords (Week 3).
+- False positives against false negatives: the heuristic scanner in Week 4, and a Week 9 input filter that blocked two real customers while missing every reworded attack.
+- Speed and detail against noise: nmap -sV told me more than my own scanner, but announced itself in the server's log (Week 7).
+- Safety against usefulness: the dual LLM design stopped the injected email from triggering anything, but with the weakest model it couldn't forward an email either (Week 9).
+
+In each case, the right balance depends on the threat and the cost of being wrong, and measuring both sides turned that choice from a guess into a decision.
+
+Next, I'd fix what the labs found in my own setup. That means moving off Python 3.9, which reached end of life in October 2025 (Week 7), and restricting AirPlay Receiver, which was listening on every network interface. I'd also give the code from earlier weeks the same unit tests and CI as Week 8. My skills-gap analysis put security operations and incident response as my weakest area, so the four-week plan in the career readiness entry comes first. I'd then apply this module's lessons to my Traffic Analyser project:
+- measure its false positive rate on traffic I know is normal
+- test it against attacks designed to slip past it, the way the careful worm slipped past containment in Week 4
+- make it fail closed on input it can't parse
 
 ## How to run the code
 
