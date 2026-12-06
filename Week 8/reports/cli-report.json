@@ -1,0 +1,311 @@
+{
+  "tool": "week8 config checker",
+  "input": "data/environment.json",
+  "rulesVersion": "1.0",
+  "summary": {
+    "critical": 4,
+    "high": 12,
+    "medium": 9,
+    "low": 2,
+    "info": 0
+  },
+  "findings": [
+    {
+      "ruleId": "CLD-005",
+      "title": "All ports are open to the whole internet",
+      "severity": "critical",
+      "resourceType": "securityGroups",
+      "resource": "legacy-sg",
+      "detail": "ingress=[{'port': 'all', 'cidr': '0.0.0.0/0'}]",
+      "responsibility": "customer",
+      "reference": "Lecture: overly permissive security groups and firewall rules",
+      "remediation": "Delete the rule; open only the specific ports a service needs"
+    },
+    {
+      "ruleId": "CLD-009",
+      "title": "Database is reachable from the internet",
+      "severity": "critical",
+      "resourceType": "databases",
+      "resource": "analytics-db",
+      "detail": "publiclyAccessible=True",
+      "responsibility": "customer",
+      "reference": "Lecture: misconfiguration; network segmentation",
+      "remediation": "Make the database private and reach it only from the application subnet"
+    },
+    {
+      "ruleId": "IOT-001",
+      "title": "Device still uses default credentials",
+      "severity": "critical",
+      "resourceType": "iotDevices",
+      "resource": "badge-reader-door2",
+      "detail": "defaultCredentials=True",
+      "responsibility": "customer (manufacturer should force a change on first use)",
+      "reference": "OWASP IoT Top 10 I1: Weak, Guessable, or Hardcoded Passwords; lecture: Mirai",
+      "remediation": "Set a unique password now; prefer devices that force one at setup"
+    },
+    {
+      "ruleId": "IOT-001",
+      "title": "Device still uses default credentials",
+      "severity": "critical",
+      "resourceType": "iotDevices",
+      "resource": "lobby-camera",
+      "detail": "defaultCredentials=True",
+      "responsibility": "customer (manufacturer should force a change on first use)",
+      "reference": "OWASP IoT Top 10 I1: Weak, Guessable, or Hardcoded Passwords; lecture: Mirai",
+      "remediation": "Set a unique password now; prefer devices that force one at setup"
+    },
+    {
+      "ruleId": "CLD-001",
+      "title": "Storage bucket is publicly accessible",
+      "severity": "high",
+      "resourceType": "storageBuckets",
+      "resource": "acme-customer-exports",
+      "detail": "publicAccess=True, publicByDesign=False",
+      "responsibility": "customer",
+      "reference": "Lecture: misconfiguration (publicly exposed storage buckets)",
+      "remediation": "Block public access; if the content must be public, mark the bucket publicByDesign and serve it through a CDN"
+    },
+    {
+      "ruleId": "CLD-004",
+      "title": "SSH or RDP is open to the whole internet",
+      "severity": "high",
+      "resourceType": "securityGroups",
+      "resource": "admin-sg",
+      "detail": "ingress=[{'port': 22, 'cidr': '0.0.0.0/0'}]",
+      "responsibility": "customer",
+      "reference": "Lecture: overly permissive security groups and firewall rules",
+      "remediation": "Allow admin ports only from a VPN or bastion address range"
+    },
+    {
+      "ruleId": "CLD-004",
+      "title": "SSH or RDP is open to the whole internet",
+      "severity": "high",
+      "resourceType": "securityGroups",
+      "resource": "legacy-sg",
+      "detail": "ingress=[{'port': 'all', 'cidr': '0.0.0.0/0'}]",
+      "responsibility": "customer",
+      "reference": "Lecture: overly permissive security groups and firewall rules",
+      "remediation": "Allow admin ports only from a VPN or bastion address range"
+    },
+    {
+      "ruleId": "CLD-004",
+      "title": "SSH or RDP is open to the whole internet",
+      "severity": "high",
+      "resourceType": "securityGroups",
+      "resource": "windows-jump-sg",
+      "detail": "ingress=[{'port': 3389, 'cidr': '::/0'}]",
+      "responsibility": "customer",
+      "reference": "Lecture: overly permissive security groups and firewall rules",
+      "remediation": "Allow admin ports only from a VPN or bastion address range"
+    },
+    {
+      "ruleId": "CLD-006",
+      "title": "User account has no multi-factor authentication",
+      "severity": "high",
+      "resourceType": "iamUsers",
+      "resource": "bob",
+      "detail": "type='human', mfaEnabled=False",
+      "responsibility": "customer",
+      "reference": "Lecture: account hijacking; access control (multi-factor authentication)",
+      "remediation": "Require MFA for every human user"
+    },
+    {
+      "ruleId": "CLD-008",
+      "title": "Account has full administrator rights",
+      "severity": "high",
+      "resourceType": "iamUsers",
+      "resource": "alice",
+      "detail": "policies=['AdministratorAccess']",
+      "responsibility": "customer",
+      "reference": "Lecture: least privilege principle",
+      "remediation": "Replace with a policy that grants only the actions this account needs"
+    },
+    {
+      "ruleId": "CLD-010",
+      "title": "Database storage is not encrypted",
+      "severity": "high",
+      "resourceType": "databases",
+      "resource": "analytics-db",
+      "detail": "encrypted=False",
+      "responsibility": "shared: provider supplies encryption, customer must turn it on",
+      "reference": "Lecture: data confidentiality (encryption at rest)",
+      "remediation": "Enable storage encryption (usually needs a snapshot and restore for an existing database)"
+    },
+    {
+      "ruleId": "CLD-012",
+      "title": "Audit logging is disabled",
+      "severity": "high",
+      "resourceType": "auditLogging",
+      "resource": "account-trail",
+      "detail": "enabled=False",
+      "responsibility": "customer",
+      "reference": "Lecture: monitoring (access logs); disabled security features and logging",
+      "remediation": "Turn on account-wide audit logging, in every region, to a protected location"
+    },
+    {
+      "ruleId": "IOT-002",
+      "title": "Telnet is enabled on the device",
+      "severity": "high",
+      "resourceType": "iotDevices",
+      "resource": "lobby-camera",
+      "detail": "openPorts=[23, 80, 554]",
+      "responsibility": "customer",
+      "reference": "OWASP IoT Top 10 I2: Insecure Network Services",
+      "remediation": "Disable telnet; use SSH or the vendor's management channel if access is needed"
+    },
+    {
+      "ruleId": "IOT-003",
+      "title": "Firmware updates are not signed",
+      "severity": "high",
+      "resourceType": "iotDevices",
+      "resource": "lobby-camera",
+      "detail": "signedUpdates=False",
+      "responsibility": "manufacturer",
+      "reference": "OWASP IoT Top 10 I4: Lack of Secure Update Mechanism",
+      "remediation": "Choose devices with signed updates and rollback protection; isolate this one until replaced"
+    },
+    {
+      "ruleId": "IOT-005",
+      "title": "Device sends data without TLS",
+      "severity": "high",
+      "resourceType": "iotDevices",
+      "resource": "lobby-camera",
+      "detail": "tlsEnabled=False",
+      "responsibility": "shared: manufacturer must support TLS, customer must enable it",
+      "reference": "OWASP IoT Top 10 I7: Insecure Data Transfer and Storage",
+      "remediation": "Enable TLS; if the device can't do it, keep it on an isolated network"
+    },
+    {
+      "ruleId": "IOT-005",
+      "title": "Device sends data without TLS",
+      "severity": "high",
+      "resourceType": "iotDevices",
+      "resource": "smart-plug-kitchen",
+      "detail": "tlsEnabled=False",
+      "responsibility": "shared: manufacturer must support TLS, customer must enable it",
+      "reference": "OWASP IoT Top 10 I7: Insecure Data Transfer and Storage",
+      "remediation": "Enable TLS; if the device can't do it, keep it on an isolated network"
+    },
+    {
+      "ruleId": "CLD-002",
+      "title": "Storage bucket is not encrypted at rest",
+      "severity": "medium",
+      "resourceType": "storageBuckets",
+      "resource": "acme-customer-exports",
+      "detail": "encryption=''",
+      "responsibility": "shared: provider supplies encryption, customer must turn it on and manage keys",
+      "reference": "Lecture: unencrypted data storage",
+      "remediation": "Enable default encryption (provider-managed or customer-managed keys)"
+    },
+    {
+      "ruleId": "CLD-002",
+      "title": "Storage bucket is not encrypted at rest",
+      "severity": "medium",
+      "resourceType": "storageBuckets",
+      "resource": "acme-dev-scratch",
+      "detail": "encryption=None",
+      "responsibility": "shared: provider supplies encryption, customer must turn it on and manage keys",
+      "reference": "Lecture: unencrypted data storage",
+      "remediation": "Enable default encryption (provider-managed or customer-managed keys)"
+    },
+    {
+      "ruleId": "CLD-007",
+      "title": "Access key is older than 90 days",
+      "severity": "medium",
+      "resourceType": "iamUsers",
+      "resource": "bob",
+      "detail": "accessKeyAgeDays=400",
+      "responsibility": "customer",
+      "reference": "Lecture: customer responsibilities (change keys periodically)",
+      "remediation": "Rotate the key, or replace it with short-lived role credentials"
+    },
+    {
+      "ruleId": "CLD-007",
+      "title": "Access key is older than 90 days",
+      "severity": "medium",
+      "resourceType": "iamUsers",
+      "resource": "ci-deploy",
+      "detail": "accessKeyAgeDays=120",
+      "responsibility": "customer",
+      "reference": "Lecture: customer responsibilities (change keys periodically)",
+      "remediation": "Rotate the key, or replace it with short-lived role credentials"
+    },
+    {
+      "ruleId": "CLD-011",
+      "title": "Database backups are switched off",
+      "severity": "medium",
+      "resourceType": "databases",
+      "resource": "analytics-db",
+      "detail": "backupRetentionDays=0",
+      "responsibility": "shared: provider runs the backup system, customer sets retention",
+      "reference": "Lecture: availability",
+      "remediation": "Set a backup retention period that meets the recovery objective"
+    },
+    {
+      "ruleId": "IOT-004",
+      "title": "Firmware is more than a year old",
+      "severity": "medium",
+      "resourceType": "iotDevices",
+      "resource": "lobby-camera",
+      "detail": "firmwareAgeDays=900",
+      "responsibility": "customer (applying updates); manufacturer (publishing them)",
+      "reference": "OWASP IoT Top 10 I5: Use of Insecure or Outdated Components",
+      "remediation": "Apply the latest firmware; replace devices that no longer get updates"
+    },
+    {
+      "ruleId": "IOT-004",
+      "title": "Firmware is more than a year old",
+      "severity": "medium",
+      "resourceType": "iotDevices",
+      "resource": "smart-plug-kitchen",
+      "detail": "firmwareAgeDays=400",
+      "responsibility": "customer (applying updates); manufacturer (publishing them)",
+      "reference": "OWASP IoT Top 10 I5: Use of Insecure or Outdated Components",
+      "remediation": "Apply the latest firmware; replace devices that no longer get updates"
+    },
+    {
+      "ruleId": "IOT-006",
+      "title": "Device is on the corporate network, not the IoT VLAN",
+      "severity": "medium",
+      "resourceType": "iotDevices",
+      "resource": "badge-reader-door2",
+      "detail": "network='corporate'",
+      "responsibility": "customer",
+      "reference": "Lecture: network segmentation (isolate IoT devices on separate VLANs)",
+      "remediation": "Move the device to the IoT VLAN with strict firewall rules"
+    },
+    {
+      "ruleId": "IOT-006",
+      "title": "Device is on the corporate network, not the IoT VLAN",
+      "severity": "medium",
+      "resourceType": "iotDevices",
+      "resource": "lobby-camera",
+      "detail": "network='corporate'",
+      "responsibility": "customer",
+      "reference": "Lecture: network segmentation (isolate IoT devices on separate VLANs)",
+      "remediation": "Move the device to the IoT VLAN with strict firewall rules"
+    },
+    {
+      "ruleId": "CLD-003",
+      "title": "Bucket access logging is disabled",
+      "severity": "low",
+      "resourceType": "storageBuckets",
+      "resource": "acme-customer-exports",
+      "detail": "accessLogging=False",
+      "responsibility": "customer",
+      "reference": "Lecture: disabled security features and logging",
+      "remediation": "Turn on access logging to a separate, write-protected log bucket"
+    },
+    {
+      "ruleId": "CLD-003",
+      "title": "Bucket access logging is disabled",
+      "severity": "low",
+      "resourceType": "storageBuckets",
+      "resource": "acme-dev-scratch",
+      "detail": "accessLogging=False",
+      "responsibility": "customer",
+      "reference": "Lecture: disabled security features and logging",
+      "remediation": "Turn on access logging to a separate, write-protected log bucket"
+    }
+  ]
+}

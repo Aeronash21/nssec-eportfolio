@@ -1,0 +1,335 @@
+{
+  "version": "1.1-demo",
+  "requiredSections": [
+    "storageBuckets",
+    "securityGroups",
+    "iamUsers",
+    "databases",
+    "auditLogging",
+    "iotDevices"
+  ],
+  "rules": [
+    {
+      "id": "CLD-001",
+      "title": "Storage bucket is publicly accessible",
+      "severity": "high",
+      "resource": "storageBuckets",
+      "when": [
+        {
+          "field": "publicAccess",
+          "op": "equals",
+          "value": true
+        },
+        {
+          "field": "publicByDesign",
+          "op": "notEquals",
+          "value": true,
+          "default": false
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "Lecture: misconfiguration (publicly exposed storage buckets)",
+      "remediation": "Block public access; if the content must be public, mark the bucket publicByDesign and serve it through a CDN"
+    },
+    {
+      "id": "CLD-002",
+      "title": "Storage bucket is not encrypted at rest",
+      "severity": "medium",
+      "resource": "storageBuckets",
+      "when": [
+        {
+          "field": "encryption",
+          "op": "isEmpty",
+          "value": true
+        }
+      ],
+      "responsibility": "shared: provider supplies encryption, customer must turn it on and manage keys",
+      "reference": "Lecture: unencrypted data storage",
+      "remediation": "Enable default encryption (provider-managed or customer-managed keys)"
+    },
+    {
+      "id": "CLD-003",
+      "title": "Bucket access logging is disabled",
+      "severity": "low",
+      "resource": "storageBuckets",
+      "when": [
+        {
+          "field": "accessLogging",
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "Lecture: disabled security features and logging",
+      "remediation": "Turn on access logging to a separate, write-protected log bucket"
+    },
+    {
+      "id": "CLD-004",
+      "title": "SSH or RDP is open to the whole internet",
+      "severity": "high",
+      "resource": "securityGroups",
+      "when": [
+        {
+          "field": "ingress",
+          "op": "openToWorld",
+          "value": {
+            "ports": [
+              22,
+              3389
+            ]
+          }
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "Lecture: overly permissive security groups and firewall rules",
+      "remediation": "Allow admin ports only from a VPN or bastion address range"
+    },
+    {
+      "id": "CLD-005",
+      "title": "All ports are open to the whole internet",
+      "severity": "critical",
+      "resource": "securityGroups",
+      "when": [
+        {
+          "field": "ingress",
+          "op": "openToWorld",
+          "value": {
+            "ports": "all"
+          }
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "Lecture: overly permissive security groups and firewall rules",
+      "remediation": "Delete the rule; open only the specific ports a service needs"
+    },
+    {
+      "id": "CLD-006",
+      "title": "User account has no multi-factor authentication",
+      "severity": "high",
+      "resource": "iamUsers",
+      "when": [
+        {
+          "field": "type",
+          "op": "equals",
+          "value": "human"
+        },
+        {
+          "field": "mfaEnabled",
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "Lecture: account hijacking; access control (multi-factor authentication)",
+      "remediation": "Require MFA for every human user"
+    },
+    {
+      "id": "CLD-007",
+      "title": "Access key is older than 90 days",
+      "severity": "medium",
+      "resource": "iamUsers",
+      "when": [
+        {
+          "field": "accessKeyAgeDays",
+          "op": "greaterThan",
+          "value": 90
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "Lecture: customer responsibilities (change keys periodically)",
+      "remediation": "Rotate the key, or replace it with short-lived role credentials"
+    },
+    {
+      "id": "CLD-008",
+      "title": "Account has full administrator rights",
+      "severity": "high",
+      "resource": "iamUsers",
+      "when": [
+        {
+          "field": "policies",
+          "op": "contains",
+          "value": "AdministratorAccess"
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "Lecture: least privilege principle",
+      "remediation": "Replace with a policy that grants only the actions this account needs"
+    },
+    {
+      "id": "CLD-009",
+      "title": "Database is reachable from the internet",
+      "severity": "critical",
+      "resource": "databases",
+      "when": [
+        {
+          "field": "publiclyAccessible",
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "Lecture: misconfiguration; network segmentation",
+      "remediation": "Make the database private and reach it only from the application subnet"
+    },
+    {
+      "id": "CLD-010",
+      "title": "Database storage is not encrypted",
+      "severity": "high",
+      "resource": "databases",
+      "when": [
+        {
+          "field": "encrypted",
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "responsibility": "shared: provider supplies encryption, customer must turn it on",
+      "reference": "Lecture: data confidentiality (encryption at rest)",
+      "remediation": "Enable storage encryption (usually needs a snapshot and restore for an existing database)"
+    },
+    {
+      "id": "CLD-011",
+      "title": "Database backups are switched off",
+      "severity": "medium",
+      "resource": "databases",
+      "when": [
+        {
+          "field": "backupRetentionDays",
+          "op": "lessThan",
+          "value": 1
+        }
+      ],
+      "responsibility": "shared: provider runs the backup system, customer sets retention",
+      "reference": "Lecture: availability",
+      "remediation": "Set a backup retention period that meets the recovery objective"
+    },
+    {
+      "id": "CLD-012",
+      "title": "Audit logging is disabled",
+      "severity": "high",
+      "resource": "auditLogging",
+      "when": [
+        {
+          "field": "enabled",
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "Lecture: monitoring (access logs); disabled security features and logging",
+      "remediation": "Turn on account-wide audit logging, in every region, to a protected location"
+    },
+    {
+      "id": "IOT-001",
+      "title": "Device still uses default credentials",
+      "severity": "critical",
+      "resource": "iotDevices",
+      "when": [
+        {
+          "field": "defaultCredentials",
+          "op": "equals",
+          "value": true
+        }
+      ],
+      "responsibility": "customer (manufacturer should force a change on first use)",
+      "reference": "OWASP IoT Top 10 I1: Weak, Guessable, or Hardcoded Passwords; lecture: Mirai",
+      "remediation": "Set a unique password now; prefer devices that force one at setup"
+    },
+    {
+      "id": "IOT-002",
+      "title": "Telnet is enabled on the device",
+      "severity": "high",
+      "resource": "iotDevices",
+      "when": [
+        {
+          "field": "openPorts",
+          "op": "contains",
+          "value": 23
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "OWASP IoT Top 10 I2: Insecure Network Services",
+      "remediation": "Disable telnet; use SSH or the vendor's management channel if access is needed"
+    },
+    {
+      "id": "IOT-003",
+      "title": "Firmware updates are not signed",
+      "severity": "high",
+      "resource": "iotDevices",
+      "when": [
+        {
+          "field": "signedUpdates",
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "responsibility": "manufacturer",
+      "reference": "OWASP IoT Top 10 I4: Lack of Secure Update Mechanism",
+      "remediation": "Choose devices with signed updates and rollback protection; isolate this one until replaced"
+    },
+    {
+      "id": "IOT-004",
+      "title": "Firmware is more than a year old",
+      "severity": "medium",
+      "resource": "iotDevices",
+      "when": [
+        {
+          "field": "firmwareAgeDays",
+          "op": "greaterThan",
+          "value": 365
+        }
+      ],
+      "responsibility": "customer (applying updates); manufacturer (publishing them)",
+      "reference": "OWASP IoT Top 10 I5: Use of Insecure or Outdated Components",
+      "remediation": "Apply the latest firmware; replace devices that no longer get updates"
+    },
+    {
+      "id": "IOT-005",
+      "title": "Device sends data without TLS",
+      "severity": "high",
+      "resource": "iotDevices",
+      "when": [
+        {
+          "field": "tlsEnabled",
+          "op": "equals",
+          "value": false
+        }
+      ],
+      "responsibility": "shared: manufacturer must support TLS, customer must enable it",
+      "reference": "OWASP IoT Top 10 I7: Insecure Data Transfer and Storage",
+      "remediation": "Enable TLS; if the device can't do it, keep it on an isolated network"
+    },
+    {
+      "id": "IOT-006",
+      "title": "Device is on the corporate network, not the IoT VLAN",
+      "severity": "medium",
+      "resource": "iotDevices",
+      "when": [
+        {
+          "field": "network",
+          "op": "equals",
+          "value": "corporate"
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "Lecture: network segmentation (isolate IoT devices on separate VLANs)",
+      "remediation": "Move the device to the IoT VLAN with strict firewall rules"
+    },
+    {
+      "id": "IOT-007",
+      "title": "Unencrypted MQTT port 1883 is open",
+      "severity": "medium",
+      "resource": "iotDevices",
+      "when": [
+        {
+          "field": "openPorts",
+          "op": "contains",
+          "value": 1883
+        }
+      ],
+      "responsibility": "customer",
+      "reference": "OWASP IoT Top 10 I7: Insecure Data Transfer and Storage",
+      "remediation": "Use MQTT over TLS on 8883 and require client authentication"
+    }
+  ]
+}

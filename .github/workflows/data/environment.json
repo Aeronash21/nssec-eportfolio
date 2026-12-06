@@ -1,0 +1,33 @@
+{
+  "account": "acme-demo (synthetic, made up for this lab)",
+  "storageBuckets": [
+    {"name": "acme-website-assets", "publicAccess": true, "publicByDesign": true, "encryption": "AES256", "accessLogging": true},
+    {"name": "acme-customer-exports", "publicAccess": true, "encryption": "", "accessLogging": false},
+    {"name": "acme-backups", "publicAccess": false, "encryption": "aws:kms", "accessLogging": true},
+    {"name": "acme-dev-scratch", "publicAccess": false, "encryption": null, "accessLogging": false}
+  ],
+  "securityGroups": [
+    {"name": "web-sg", "ingress": [{"port": 443, "cidr": "0.0.0.0/0"}, {"port": 80, "cidr": "0.0.0.0/0"}]},
+    {"name": "admin-sg", "ingress": [{"port": 22, "cidr": "0.0.0.0/0"}]},
+    {"name": "vpn-admin-sg", "ingress": [{"port": 22, "cidr": "10.8.0.0/16"}]},
+    {"name": "legacy-sg", "ingress": [{"port": "all", "cidr": "0.0.0.0/0"}]},
+    {"name": "windows-jump-sg", "ingress": [{"port": 3389, "cidr": "::/0"}]}
+  ],
+  "iamUsers": [
+    {"name": "alice", "type": "human", "mfaEnabled": true, "accessKeyAgeDays": 30, "policies": ["AdministratorAccess"]},
+    {"name": "bob", "type": "human", "mfaEnabled": false, "accessKeyAgeDays": 400, "policies": ["ReadOnlyAccess"]},
+    {"name": "carol", "type": "human", "mfaEnabled": true, "accessKeyAgeDays": 12, "policies": ["ReadOnlyAccess"]},
+    {"name": "ci-deploy", "type": "service", "mfaEnabled": false, "accessKeyAgeDays": 120, "policies": ["S3DeployOnly"]}
+  ],
+  "databases": [
+    {"name": "orders-db", "publiclyAccessible": false, "encrypted": true, "backupRetentionDays": 7},
+    {"name": "analytics-db", "publiclyAccessible": true, "encrypted": false, "backupRetentionDays": 0}
+  ],
+  "auditLogging": {"name": "account-trail", "enabled": false},
+  "iotDevices": [
+    {"name": "lobby-camera", "type": "ip camera", "defaultCredentials": true, "openPorts": [23, 80, 554], "signedUpdates": false, "firmwareAgeDays": 900, "tlsEnabled": false, "network": "corporate"},
+    {"name": "thermostat-3f", "type": "thermostat", "defaultCredentials": false, "openPorts": [8883], "signedUpdates": true, "firmwareAgeDays": 60, "tlsEnabled": true, "network": "iot"},
+    {"name": "smart-plug-kitchen", "type": "smart plug", "defaultCredentials": false, "openPorts": [1883], "signedUpdates": true, "firmwareAgeDays": 400, "tlsEnabled": false, "network": "iot"},
+    {"name": "badge-reader-door2", "type": "access control", "defaultCredentials": true, "openPorts": [443], "signedUpdates": true, "firmwareAgeDays": 200, "tlsEnabled": true, "network": "corporate"}
+  ]
+}

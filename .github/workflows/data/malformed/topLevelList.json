@@ -1,0 +1,9 @@
+[
+  {
+    "name": "acme-website-assets",
+    "publicAccess": true,
+    "publicByDesign": true,
+    "encryption": "AES256",
+    "accessLogging": true
+  }
+]

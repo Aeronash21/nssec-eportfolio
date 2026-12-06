@@ -1,0 +1,60 @@
+# week 8: run the config checker's tests and gates on every push
+name: week 8 config checker
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+    defaults:
+      run:
+        working-directory: "Week 8"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: unit tests (three rules, stable ids, fail closed)
+        run: python -m unittest discover -s tests -v
+
+      - name: fixed environment must have no findings
+        run: python checker.py data/secureEnvironment.json --fail-on info
+
+      - name: vulnerable environment must be blocked
+        run: |
+          rm -f reports/ci-report.json   # a stale report must not count as a pass
+          rc=0
+          python checker.py data/environment.json --json reports/ci-report.json || rc=$?
+          # exit 1 alone could be a crash, so also check the report was written with high findings
+          python -c "import json,sys; r=json.load(open('reports/ci-report.json')); sys.exit(0 if $rc == 1 and r['summary']['high'] > 0 else 1)" \
+            || { echo "::error::expected exit 1 and high findings, got exit $rc"; exit 1; }
+
+      - name: malformed inputs must be blocked, never passed
+        run: |
+          for f in data/malformed/*.json; do
+            if python checker.py "$f" > /dev/null; then
+              echo "::error::$f passed silently"
+              exit 1
+            fi
+          done
+
+      - name: write the report to the job summary
+        if: always()
+        run: |
+          {
+            echo "### week 8 checker report (python ${{ matrix.python-version }})"
+            echo '```'
+            python checker.py data/environment.json --fail-on none
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

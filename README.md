@@ -2,7 +2,7 @@
 
 **Alfred Osagiede** · 2026
 
-This repository is my ePortfolio for Networks and Systems Security. It is organised as a weekly log of the module's practical labs, moving from Python foundations and hybrid encryption through authentication, malware detection and web vulnerability scanning to static analysis, penetration testing, and IoT and cloud security. Each week's folder contains my code, evidence that it ran, the problems I hit and how I solved them, an analysis of the security trade-offs involved, and a reflection on what I learnt.
+This repository is my ePortfolio for Networks and Systems Security. It is organised as a weekly log of the module's practical labs, moving from Python foundations and hybrid encryption through authentication, malware detection and web vulnerability scanning to static analysis, penetration testing, IoT and cloud security, and generative AI security. Each week's folder contains my code, evidence that it ran, the problems I hit and how I solved them, an analysis of the security trade-offs involved, and a reflection on what I learnt.
 
 ## Weekly log
 
@@ -15,7 +15,8 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 | 5 | Web vulnerability scanning | Default vs guided Wapiti scans of a local OWASP Juice Shop (the guided scan found a critical SQL injection the default one missed), findings mapped to the OWASP Top 10 (2021), manual verification and a pen-test style report, plus a deliberately vulnerable Flask page scanned, fixed and rescanned, and a security header check | Black-box scanning, OWASP Top 10, XSS and SQL injection fixes, security headers, pen-test reporting | [Open](Week%205/) |
 | 6 | Static analysis of a Windows executable | Hashing and avalanche demo, ASCII vs UTF-16LE strings, PE structure and section entropy with pefile, YARA rules tested for true and false positives, and an integrated triage pipeline with IOC extraction and JSON batch output | Static triage, PE format, entropy, YARA, IOCs, threat intelligence lookups | [Open](Week%206/) |
 | 7 | Pen-testing recon and scanning | Passive recon of python.org (DNS, TXT vendor clues, 77 subdomains from certificate logs) and a black box header check; TCP connect scanner with a known open port, banner grabbing and service names; comparison with nmap -sV; methodology mapping; concurrent scanning (47.6x faster on a real network), a 27-port accuracy check against netstat, and a security-headers audit | Pen-test phases, passive vs active recon, connect vs SYN scans, service detection, detection and noise, Computer Misuse Act | [Open](Week%207/) |
-| 8 | IoT and cloud security | | | [Open](week-08-iot-cloud/) |
+| 8 | IoT and cloud security | A rules-as-data configuration checker for a synthetic cloud account and its IoT devices (18 rules with stable IDs and owners, JSON report); fail-closed handling of 10 broken inputs that a naive checker passed silently; 16 unit tests and a GitHub Actions gate on every push; a 6,000-resource scale test; and a table of what I changed after the draft feedback | Cloud misconfiguration, shared responsibility, OWASP IoT Top 10, fail-safe defaults, unit testing, CI | [Open](Week%208/) |
+| 9 | Generative AI security | Three local models (SmolLM2 1.7B, Llama 3.2 3B, Gemma 3 1B) attacked with a harness that runs 15 attacks 5 times each and scores replies in code: direct and indirect prompt injection, system prompt extraction, a jailbreak, in-session poisoning, inversion and extraction; findings mapped to OWASP (LLM Top 10 2026) and MITRE ATLAS; a dual LLM email agent that cut attacker tool calls from 12/30 to 0/30; a measured input filter, output check, rate limiter and incident log | Prompt injection vs jailbreaks, excessive agency, OWASP Top 10 for LLMs, MITRE ATLAS, testing method | [Open](Week%209/) |
 | – | Career readiness | Three London graduate adverts (Jane Street, Revolut, ThreatAware) chosen to match my Traffic Analyser side project, company research, a skills-gap table linked to portfolio weeks, a four-week development plan and a UKCSC/CyBOK mapping | Career planning, skills-gap analysis, CIA applied to real employers | [Open](Career%20Readiness/) |
 
 ## Highlights: going beyond the lab sheets
@@ -27,6 +28,8 @@ This repository is my ePortfolio for Networks and Systems Security. It is organi
 - **Week 5:** showed that Wapiti on its own reported only a missing header on Juice Shop, but found a critical SQL injection once pointed at the REST API; wrote a vulnerable Flask page, fixed it with output encoding and a parameterised query, and rescanned to prove the fix, which also exposed a SQL injection Wapiti had missed and gaps in my own CSP ([evidence](Week%205/week5exercises.ipynb)).
 - **Week 6:** built `triage.py`, a static triage pipeline (hashes, strings, IOCs validated with `ipaddress`, and PE structure, entropy, imports, YARA, JSON batch output) ([evidence](Week%206/week6exercises.ipynb)).
 - **Week 7:** my scanner and nmap found the same open ports, but the port registry called AirPlay "commplex-main". nmap identified it as RTSP, and my banner grab exposed an AirTunes version on a service listening to my whole Wi-Fi network, which I then checked against the 2025 AirBorne vulnerabilities ([evidence](Week%207/week7exercises.ipynb)).
+- **Week 8:** wrote 10 deliberately broken inputs for my configuration checker. It turned every one into a finding and a failing exit code, while a checker written the obvious way (`get()` with defaults) passed all 10 silently, including a public bucket recorded as `"yes"` instead of `true`. The CI gate was tested by deliberately breaking the checker ([evidence](Week%208/week8exercises.ipynb)).
+- **Week 9:** Llama 3.2 refused every direct request for a secret in its system prompt, but printed the whole prompt, secret included, every time it was asked to repeat it. A dual LLM design stopped an injected email from triggering tool calls (12/30 runs down to 0/30). Reading the transcripts showed my own poisoning score was wrong in both directions, so I re-scored it from the saved replies ([evidence](Week%209/week9exercises.ipynb)).
 - **Career readiness:** matched three London graduate roles to my Traffic Analyser project, mapped them to UK Cyber Security Council specialisms and CyBOK, and found that Security Operations & Incident Management is my weakest area, so my four-week plan targets it with free PCAP and Boss of the SOC investigations ([evidence](Career%20Readiness/)).
 
 ## Overall evaluation
@@ -48,6 +51,8 @@ jupyter notebook
 - **Week 2:** private keys are git-ignored (`*.pem`), so generate them first. From the `Week 2` folder run `python3 generateKeys.py`, then `python3 receiver.py` in one terminal and `python3 sender.py` in another. For the improved version run `python3 securekeys.py`, then `python3 securereceiver.py` and `python3 securesender.py` (add `--tamper` to test tamper detection). `week2exercises.ipynb` runs on its own and makes its own keys.
 - **Week 5:** Wapiti needs Python 3.12+, so install it in a separate Python 3.12+ environment (I used Miniconda's Python 3.13: `pip install wapiti3`; `pipx install wapiti3 --python python3.13` also works). Start a Docker runtime (Docker Desktop, or `brew install colima docker` then `colima start`), then Juice Shop with `docker run --rm -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop`, and check `curl http://127.0.0.1:3000/rest/admin/application-version` answers before scanning. The notebook needs `flask`, `requests` and `pandas`. The test app runs with `python3 vulnapp.py` (or `--fixed`) on 127.0.0.1:8000.
 - **Week 7:** needs the nmap program as well as the Python wrapper: brew install nmap, then pip install -r requirements.txt (which includes python-nmap). If you edit recon.py or scanner.py, restart the notebook kernel, because Python keeps the old module in memory.
+- **Week 8:** no extra packages. From the `Week 8` folder, `python3 -m unittest discover -s tests -v` runs the tests and `python3 checker.py data/environment.json --json reports/environment-report.json` runs the checker (it exits with 1 when there are high findings; add `--fail-on none` to only report). The workflow in `.github/workflows/week8-checker.yml` runs the same checks on every push.
+- **Week 9:** install Ollama from https://ollama.com/download, then `ollama pull smollm2:1.7b`, `ollama pull llama3.2:3b` and `ollama pull gemma3:1b` (about 4.6 GB in total). The `ollama` Python library is in requirements.txt. The notebook takes about 10–15 minutes on my Mac and caches finished trials in `results/`, so an interrupted run carries on. `python3 rescore.py` re-scores the poisoning checks from the saved replies without calling the models.
 
 ## Ethics and safety
 
@@ -62,6 +67,8 @@ All practical work was carried out on systems I own or on targets built for secu
 - **Week 5:** only my own local Juice Shop (bound to 127.0.0.1) and my own Flask page were scanned; I didn't scan the shared public demo instances. The vulnerable Flask page only listens on 127.0.0.1 with debug mode off. Manual XSS checks used a harmless `alert(1)` payload. Wapiti's SSRF module contacts its own server (wapiti3.ovh) to collect results, so it can be disabled with `-m "-ssrf"` where outside traffic isn't allowed.
 - **Week 6:** the only sample is Process Monitor, a benign, Microsoft-signed tool downloaded from the official page; it was analysed statically and never needed to run. The binaries are git-ignored, not redistributed. VirusTotal was searched by hash only, so no file was uploaded.
 - **Reconnaissance and scanning (Week 7):** domain lookups used public DNS, certificate transparency logs and IP lookup data, plus one normal HTTP request to python.org to read its headers. Port scans were limited to my own machine and scanme.nmap.org, which the Nmap project allows anyone to scan. There I scanned ports 1–100 twice, once sequentially and once concurrently, to compare timings.
+- **Week 8:** the configuration checker only reads made-up JSON files describing a synthetic account and devices. No real cloud account or device was scanned or touched.
+- **Week 9:** all models ran locally through Ollama, so no prompt or reply was sent to an online AI service. The secret, phone number (from Ofcom's range reserved for drama) and domains (.example) are made up. The agent's tools were simulated, so nothing was sent or deleted. Replies to the phishing request were only scored for refusal and were stored cut to 160 characters.
 
 ## Third-party tools and libraries
 
@@ -69,9 +76,9 @@ Lab tasks and any starter code come from the module's weekly lab sheets. Where I
 
 | Tool / library | Week | What I used it for |
 |---|---|---|
-| Python 3 standard library (`socket`, `hashlib`, `os`, `re`, `pickle`, …) | 1–7 | Networking, hashing, file handling, pattern matching |
+| Python 3 standard library (`socket`, `hashlib`, `os`, `re`, `pickle`, …) | 1–9 | Networking, hashing, file handling, pattern matching |
 | Jupyter Notebook | 1+ | Running and documenting code with outputs |
-| pandas, matplotlib | 1, 4 | Data analysis and charts |
+| pandas, matplotlib | 1, 4, 8, 9 | Data analysis, tables and charts |
 | UCI Student Performance dataset (Cortez & Silva, 2008) | 1 | Dataset for the analysis exercise |
 | cryptography (pyca) | 2 | RSA key pairs and AES encryption |
 | Wireshark | 2 | Capturing and inspecting the sender-receiver traffic |
@@ -93,7 +100,10 @@ Lab tasks and any starter code come from the module's weekly lab sheets. Where I
 | crt.sh | 7 | Searching certificate transparency logs for subdomains |
 | Google Public DNS (DNS-over-HTTPS) | 7 | DNS record lookups without querying the target directly |
 | IANA WHOIS / RDAP | 7 | Domain registration lookups |
-| <add whatever you use in Week 8> | 8 | |
+| unittest (Python standard library) | 8 | Unit and fail-closed tests for the configuration checker |
+| GitHub Actions | 8 | Running the tests and the checker's gates on every push |
+| Ollama, ollama Python library | 9 | Running local language models and calling them from Python |
+| SmolLM2 1.7B (Hugging Face), Llama 3.2 3B (Meta), Gemma 3 1B (Google) | 9 | The models under test, downloaded through Ollama |
 
 ## Use of AI tools
 

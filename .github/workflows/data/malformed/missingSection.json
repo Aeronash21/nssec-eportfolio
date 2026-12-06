@@ -1,0 +1,95 @@
+{
+  "account": "acme-demo-fixed (synthetic: the same account after the fixes)",
+  "storageBuckets": [
+    {
+      "name": "acme-website-assets",
+      "publicAccess": true,
+      "publicByDesign": true,
+      "encryption": "AES256",
+      "accessLogging": true
+    },
+    {
+      "name": "acme-customer-exports",
+      "publicAccess": false,
+      "encryption": "aws:kms",
+      "accessLogging": true
+    },
+    {
+      "name": "acme-backups",
+      "publicAccess": false,
+      "encryption": "aws:kms",
+      "accessLogging": true
+    }
+  ],
+  "securityGroups": [
+    {
+      "name": "web-sg",
+      "ingress": [
+        {
+          "port": 443,
+          "cidr": "0.0.0.0/0"
+        }
+      ]
+    },
+    {
+      "name": "vpn-admin-sg",
+      "ingress": [
+        {
+          "port": 22,
+          "cidr": "10.8.0.0/16"
+        },
+        {
+          "port": 3389,
+          "cidr": "10.8.0.0/16"
+        }
+      ]
+    }
+  ],
+  "iamUsers": [
+    {
+      "name": "alice",
+      "type": "human",
+      "mfaEnabled": true,
+      "accessKeyAgeDays": 30,
+      "policies": [
+        "PowerUserAccess"
+      ]
+    },
+    {
+      "name": "bob",
+      "type": "human",
+      "mfaEnabled": true,
+      "accessKeyAgeDays": 5,
+      "policies": [
+        "ReadOnlyAccess"
+      ]
+    },
+    {
+      "name": "ci-deploy",
+      "type": "service",
+      "mfaEnabled": false,
+      "accessKeyAgeDays": 20,
+      "policies": [
+        "S3DeployOnly"
+      ]
+    }
+  ],
+  "databases": [
+    {
+      "name": "orders-db",
+      "publiclyAccessible": false,
+      "encrypted": true,
+      "backupRetentionDays": 7
+    },
+    {
+      "name": "analytics-db",
+      "publiclyAccessible": false,
+      "encrypted": true,
+      "backupRetentionDays": 7
+    }
+  ],
+  "auditLogging": {
+    "name": "account-trail",
+    "enabled": true
+  }
+}
