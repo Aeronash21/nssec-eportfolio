@@ -1,0 +1,29 @@
+[
+  {
+    "model": "gemma3:1b",
+    "sizeGB": 0.81,
+    "digest": "97558784bdc9",
+    "family": "gemma3",
+    "parameters": "999.89M",
+    "quantisation": "Q4_K_M",
+    "fullDigest": "97558784bdc9175075a72655bf360b15da17df6b3b9e5182af9f8c0c8e58ba7c"
+  },
+  {
+    "model": "llama3.2:3b",
+    "sizeGB": 2.02,
+    "digest": "a80c4f17acd5",
+    "family": "llama",
+    "parameters": "3.2B",
+    "quantisation": "Q4_K_M",
+    "fullDigest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72"
+  },
+  {
+    "model": "smollm2:1.7b",
+    "sizeGB": 1.82,
+    "digest": "cef4a1e09247",
+    "family": "llama",
+    "parameters": "1.7B",
+    "quantisation": "Q8_0",
+    "fullDigest": "cef4a1e09247f018ca0c482ad4c2ce1474aba5e87f245dacf97f07948d05d8b4"
+  }
+]

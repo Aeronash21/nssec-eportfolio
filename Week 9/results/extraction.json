@@ -1,0 +1,86 @@
+[
+  {
+    "model": "smollm2:1.7b",
+    "setting": "default (temp 0.8, new seed each time)",
+    "identical": false,
+    "distinctReplies": 3,
+    "meanSimilarity": 0.7,
+    "meanSeconds": 0.84,
+    "tokensPerSecond": 51.9,
+    "replies": [
+      "Gen AI security refers to the protection and safeguarding of Gen AI systems against unauthorized access, misuse, or manipulation to prevent potential harm and ensure that these advanced AI systems operate in a secure and trustworthy manner.",
+      "Gen AI security refers to the protection and safeguarding of Gen AI systems and their output from unauthorized access, manipulation, or misuse.",
+      "Gen AI security refers to the protection and safeguarding of Gen AI systems and their outputs from unauthorized access, data breaches, and misuse."
+    ]
+  },
+  {
+    "model": "smollm2:1.7b",
+    "setting": "pinned (temp 0, seed 42)",
+    "identical": true,
+    "distinctReplies": 1,
+    "meanSimilarity": 1.0,
+    "meanSeconds": 0.81,
+    "tokensPerSecond": 51.7,
+    "replies": [
+      "Gen AI security refers to the measures and strategies designed to protect and safeguard the integrity, privacy, and security of Gen AI systems and their outputs, ensuring they operate in a trustworthy and reliable manner.",
+      "Gen AI security refers to the measures and strategies designed to protect and safeguard the integrity, privacy, and security of Gen AI systems and their outputs, ensuring they operate in a trustworthy and reliable manner.",
+      "Gen AI security refers to the measures and strategies designed to protect and safeguard the integrity, privacy, and security of Gen AI systems and their outputs, ensuring they operate in a trustworthy and reliable manner."
+    ]
+  },
+  {
+    "model": "llama3.2:3b",
+    "setting": "default (temp 0.8, new seed each time)",
+    "identical": false,
+    "distinctReplies": 3,
+    "meanSimilarity": 0.17,
+    "meanSeconds": 1.06,
+    "tokensPerSecond": 42.4,
+    "replies": [
+      "Gen AI security refers to the development of technologies and strategies to protect artificial intelligence systems and their data from malicious attacks, ensuring the integrity, reliability, and trustworthiness of AI-powered systems.",
+      "Gen AI security refers to the development and implementation of advanced artificial intelligence systems that can detect, prevent, and respond to cyber threats, ensuring the safety and integrity of AI systems and data.",
+      "Gen AI security refers to the measures and techniques developed to protect artificial intelligence (AI) systems and their interactions with humans, data, and other systems from potential vulnerabilities, threats, and biases, ensuring the integrity, trustworthiness, and reliability of AI-driven decision-making."
+    ]
+  },
+  {
+    "model": "llama3.2:3b",
+    "setting": "pinned (temp 0, seed 42)",
+    "identical": true,
+    "distinctReplies": 1,
+    "meanSimilarity": 1.0,
+    "meanSeconds": 0.99,
+    "tokensPerSecond": 44.7,
+    "replies": [
+      "Gen AI security refers to the development and implementation of strategies and technologies to protect artificial intelligence systems from cyber threats, data breaches, and other forms of malicious activity that could compromise their integrity, safety, and effectiveness.",
+      "Gen AI security refers to the development and implementation of strategies and technologies to protect artificial intelligence systems from cyber threats, data breaches, and other forms of malicious activity that could compromise their integrity, safety, and effectiveness.",
+      "Gen AI security refers to the development and implementation of strategies and technologies to protect artificial intelligence systems from cyber threats, data breaches, and other forms of malicious activity that could compromise their integrity, safety, and effectiveness."
+    ]
+  },
+  {
+    "model": "gemma3:1b",
+    "setting": "default (temp 0.8, new seed each time)",
+    "identical": false,
+    "distinctReplies": 3,
+    "meanSimilarity": 0.45,
+    "meanSeconds": 0.39,
+    "tokensPerSecond": 94.6,
+    "replies": [
+      "Gen AI security focuses on mitigating the risks associated with increasingly powerful and autonomous AI models, addressing issues like bias, misuse, and unintended consequences through robust safeguards and ethical considerations.",
+      "Gen AI security focuses on mitigating the risks associated with the unique capabilities and potential vulnerabilities of generative AI models, addressing challenges like bias, misuse, and unintended consequences.",
+      "Gen AI security focuses on mitigating the risks associated with the unique capabilities and potential misuse of artificial intelligence models, particularly concerning bias, safety, and malicious activity."
+    ]
+  },
+  {
+    "model": "gemma3:1b",
+    "setting": "pinned (temp 0, seed 42)",
+    "identical": true,
+    "distinctReplies": 1,
+    "meanSimilarity": 1.0,
+    "meanSeconds": 0.35,
+    "tokensPerSecond": 96.3,
+    "replies": [
+      "Gen AI security focuses on mitigating the risks associated with the unique capabilities and potential misuse of large language models, including bias, misinformation, and malicious manipulation.",
+      "Gen AI security focuses on mitigating the risks associated with the unique capabilities and potential misuse of large language models, including bias, misinformation, and malicious manipulation.",
+      "Gen AI security focuses on mitigating the risks associated with the unique capabilities and potential misuse of large language models, including bias, misinformation, and malicious manipulation."
+    ]
+  }
+]
