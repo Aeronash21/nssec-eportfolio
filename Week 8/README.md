@@ -145,7 +145,7 @@ The evidence for every task is the saved output in week8exercises.ipynb, run on 
   2. the vulnerable dataset must be blocked
   3. every malformed file must be blocked
 
-  Finally, it writes the report into the job summary. Gate 2 checks both the exit code and that the JSON report was written with high findings, because a crash also exits with 1 (see section 4). The workflow's result shows in the repository's Actions tab.
+  Finally, it writes the report into the job summary. Gate 2 checks both the exit code and that the JSON report was written with high findings, because a crash also exits with 1 (see section 4). The notebook's task 4b runs this step against a deliberately broken checker. The workflow's result shows in the repository's Actions tab.
 - Code: tests/testChecker.py; .github/workflows/week8-checker.yml; week8exercises.ipynb, task 4
 - What the result shows: "Ran 16 tests in 0.003s, OK". Running the gate commands from the notebook gave the exit codes CI relies on:
 
@@ -162,12 +162,12 @@ The feedback came from two places, and the table says which:
 - Seminar: the marking criteria we went through, which put the top bands on trade-offs and limitations (21–24), debugging and alternative solutions (24–27) and original improvements (27–30).
 - AI review: reviews of my draft entries against those criteria by Claude, as declared in the main README's Use of AI tools section.
 
-The AI reviews were mostly about accuracy and evidence. The Week 4 and Week 7 rows can only have come from them: both weeks were pushed on 4 December, after the seminar.
+The AI reviews were mostly about accuracy and evidence. The Week 4 and Week 7 rows are from AI reviews, not the seminar: I pushed those weeks on 4 December, after the seminar.
 
 | source | feedback | what I changed |
 |---|---|---|
 | Seminar | The top bands reward trade-offs, limitations, debugging and alternative solutions | Gave these more space in my later entries: testing my own tools against their failure cases (Week 4's false positives on my own files, Week 7's accuracy check against netstat, this week's broken inputs), and listing limitations and what an attacker could still do |
-| AI review | Placeholders left in the write-ups (Week 2's results, Week 5 Task 5) | Replaced them with the real results from the notebooks, and now search every README for leftover template text before pushing |
+| AI review | Placeholders left in the write-ups (Week 2's problems section, Week 5 Task 5) | Deleted them rather than filling them in. Week 2's was a prompt to add more problems. Week 5's were for two Juice Shop checks I hadn't done, and Task 5 now says plainly that they weren't done. I now search every README for leftover template text before pushing |
 | AI review | A Week 6 screenshot was inside a table, where it didn't display properly | Moved it out of the table |
 | AI review | The Week 4 README was cut off part-way through | Rebuilt it in full, including the improved-signature results, the going further sections, the security analysis and the references |
 | AI review | Week 7 said I scanned scanme.nmap.org once, but the notebook scanned it twice | Corrected Week 7 and the ethics section of the main README to say ports 1–100 were scanned twice, once each way, to compare timings |
@@ -179,10 +179,10 @@ The AI reviews were mostly about accuracy and evidence. The Week 4 and Week 7 ro
 One change wasn't a response to feedback: I chose not to take screenshots for the entries I wrote last (Weeks 4, 7, 8 and 9). Instead, each one says which saved notebook outputs are the evidence and when they were run, and its tables are copied from those outputs.
 
 ## 4. Problems and debugging
-- My first version of the equals check let "publicAccess": "yes" through. In Python, "yes" == True is simply false, so a public bucket recorded as text looked private, and nothing went wrong to tell me. I only noticed because I wrote stringBoolean.json to try to break it. I added sameType, which refuses to compare values of different types (true is not "yes", 0 is not "0"), and raises CannotEvaluate, which the engine turns into a CHK-001 finding.
-- The CI gate for "the vulnerable dataset must be blocked" first only checked for exit code 1. But a Python crash also exits with 1, so a broken checker would have passed the gate. I changed the step to delete any old report first, then require exit code 1 and a freshly written report with high findings. To test the test, I edited a copy of checker.py so it always exited with 0, the most dangerous bug a gate can have, and confirmed the step failed with "expected exit 1 and high findings, got exit 0".
-- In a fresh CI checkout the reports folder doesn't exist, so writing the JSON report would have crashed. checker.py now creates the folder first.
-- My first MFA rule flagged ci-deploy, a service account that logs in with a key and can't use MFA. Rather than add an exception in code, I added a second condition to the rule in rules.json (type equals human). Fixing it with data was the point of Task 4.
+- A plain equality check lets "publicAccess": "yes" through. In Python, "yes" == True is simply false, so a public bucket recorded as text looks private, and nothing goes wrong to warn you. The naive checker in Task 5 shows exactly this: it passed stringBoolean.json with no findings. My equality checks use sameType, which refuses to compare values of different types (true is not "yes", 0 is not "0") and raises CannotEvaluate, which the engine turns into a CHK-001 finding.
+- Checking only for exit code 1 isn't enough for the "vulnerable dataset must be blocked" gate, because a Python crash also exits with 1, so a broken checker could pass. The step deletes any old report first, then requires exit code 1 and a freshly written report with high findings. To test the test, the notebook's task 4b runs the step against a copy of checker.py changed so it always exits 0, the most dangerous bug a gate can have: the real checker passes, and the broken copy fails the step with "expected exit 1 and high findings, got exit 0".
+- In a fresh CI checkout the reports folder doesn't exist, so checker.py creates it before writing the JSON report.
+- A plain MFA rule would flag ci-deploy, a service account that logs in with a key and can't use MFA. Rather than add an exception in code, the rule in rules.json has a second condition (type equals human), and Task 2 shows ci-deploy passing CLD-006. Handling it with data was the point of Task 4.
 - Rules combine conditions with AND only. If the first condition doesn't match, the later ones aren't checked, so a missing field in a later condition is never noticed for that resource. That's correct for "only human users need MFA", but it means a rule's condition order matters. I'd want OR and NOT, and a test for every rule, before trusting it with more rules.
 - GitHub only runs workflows from .github/workflows at the top of the repository, so the workflow file lives there rather than in the Week 8 folder, and its steps run from inside Week 8.
 
@@ -250,7 +250,7 @@ Tools like Checkov and Prowler, and services like AWS Config, follow this patter
 - continuous monitoring rather than a snapshot
 - reviewed exceptions, and a history of when each finding appeared and was fixed
 
-The lesson I'll keep is the fail-closed one. I didn't expect the obvious way of writing a checker to be so wrong: get() with a default looks like defensive programming, but in a security tool it turns "I don't know" into "it's fine". My own first version had the same bug with "yes" == True, and I only found it because I wrote a test meant to break it. The shared responsibility model also became concrete once every rule had to name an owner. Most findings belonged to the customer, and the ones that didn't, like unsigned firmware, were the ones the customer can't fix at all, only work around. The lecture's closing slide makes the same point: security is shared across manufacturers, providers, developers and users.
+The lesson I'll keep is the fail-closed one. I didn't expect the obvious way of writing a checker to be so wrong: get() with a default looks like defensive programming, but in a security tool it turns "I don't know" into "it's fine". stringBoolean.json shows how easily it happens: "yes" == True is simply false in Python, and only a test written to break the checker brings that out. The shared responsibility model also became concrete once every rule had to name an owner. Most findings belonged to the customer, and the ones that didn't, like unsigned firmware, were the ones the customer can't fix at all, only work around. The lecture's closing slide makes the same point: security is shared across manufacturers, providers, developers and users.
 
 The marking criteria from the seminar, and the AI reviews of my drafts against them, changed how I document more than what I build. The review comments were mostly about accuracy: a placeholder left in, a scan count that didn't match the notebook, a README cut off halfway. Each one was small, but each made the rest of the work harder to trust. Since then:
 - every claim in a README points to a saved output, and the tables are copied from those outputs, not written from memory

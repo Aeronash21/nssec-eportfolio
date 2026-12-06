@@ -18,7 +18,7 @@ The lab builds the Python foundations the rest of the module depends on: data ty
 ### Task 2 – Revision maths and data types (revision and exercise 2)
 - One cell for the six operators (+ - * / % **) with labelled output. A list, tuple, dictionary (language → release year), set and string, with type() printed for each.
 - Code: week1exercises.ipynb, revision and exercise 2 cells
-- What the result shows: the set prints in a different order from the one I typed, because sets are unordered. / always returns a float (17 / 5 = 3.4).
+- What the result shows: the set prints in a different order from the one I typed, because sets are unordered. / always returns a float (14 / 3 printed 4.666666666666667).
 ### Task 3 – Conditions and loops (exercises 3 and 4)
 - Sign check with if/elif/else. A vowel/consonant check that also handles empty input or input that doesn't start with a letter. An equality check that converts both inputs to float, so 3 and 3.0 count as equal. range() loops, plus a while loop for Fibonacci.
 - Code: week1exercises.ipynb, exercises 3 and 4
@@ -43,7 +43,7 @@ The lab builds the Python foundations the rest of the module depends on: data ty
 ## 4. Problems and debugging
 - The lab sheet's password example doesn't match its own rule. The sheet says "password" should fail the length rule, but it is exactly 8 characters, so it passes "at least 8". I followed the rule as written (len(password) < 8 fails) and noted the mismatch instead of changing the code to match the example.
 - There was a gap in the pass/fail logic. The notebook passes mark > 5, and the exercise fails mark < 5, so a mark of exactly 5 printed nothing. I fixed it with else in the user-input version.
-- findLargest([]) crashed with IndexError because of numList[0]. I added a guard that returns None.
+- findLargest([]) crashed with IndexError because of numList[0] (on an earlier run, so it isn't in the saved output). I added a guard, and the saved output shows it now returns None.
 - Non-numeric input crashes the scripts. float(input()) raises ValueError on input like abc or an empty string. I've left this as a known limitation (see section 6).
 - pip install pandas in a notebook cell only works through IPython's automagic. %pip install pandas reliably installs into the running kernel. I used requirements.txt instead.
 

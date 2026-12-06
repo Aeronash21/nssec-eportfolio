@@ -54,7 +54,7 @@ wapiti -u http://127.0.0.1:3000/ --scope folder -m "common,csp,http_headers,cook
 | Default (Wapiti on its own) | 8 | 2: CSP not set, no HTTPS redirect |
 | Guided (extra modules + search API start URL) | 9 | 7: SQL injection, 2 server errors, 2 unencrypted-channel issues, CSP not set, Google Font API fingerprint |
 
-  I ran both scans twice (11:09 and 11:13) and got identical results, so they're repeatable. Each finished in about a minute, well inside the 20-minute limit, because there were so few URLs to attack. The one extra start URL turned a clean-looking result into a critical finding.
+  I ran both scans twice (11:09 and 11:13) and got identical results, so they're repeatable. The one extra start URL turned a clean-looking result into a critical finding.
 
 ### Task 4 – Review and categorise the findings
 - loadWapiti() flattens Wapiti's JSON report into one row per finding. owaspCategory() maps each Wapiti category to the OWASP Top 10 (2021) by keyword (for example "SQL Injection" to A03, "Content Security Policy Configuration" to A05, "Unencrypted Channels" to A02). The notebook then groups the findings by OWASP category, type and severity, worst first.
@@ -73,6 +73,7 @@ wapiti -u http://127.0.0.1:3000/ --scope folder -m "common,csp,http_headers,cook
   Every finding of medium severity or above sits on the one API endpoint I seeded. The default crawl only reached the app's HTML shell, which produced nothing but configuration findings. The two server errors were caused by payloads from the command-execution and file-inclusion modules (for example a;exit(md5('w4p1t1_md5'));//). These payloads contain quotes, so they most likely broke the same SQL query as the injection; they look like symptoms of the SQL injection, not separate vulnerabilities.
 
 ### Task 5 – Manually verify findings
+- Not done: the lab sheet's manual checks against Juice Shop itself, which were the DOM XSS in the search box, SQL injection in the login form, and replaying Wapiti's curl command for the SQL injection. The notebook prints Wapiti's curl commands (section 3) but doesn't run them. So the Juice Shop SQL injection rests on Wapiti's evidence plus my check below that the endpoint is real, and the manual proofs are for my own Flask page.
 - Checked the scanner's findings myself instead of taking them on trust: Python requests against Juice Shop, and Flask's test client against both versions of my page.
 - Code: week5exercises.ipynb, section 4 and the "going further" cells
 - What the result shows:
@@ -97,7 +98,7 @@ Scope and authorisation:
 Method and tools:
 - Automated black-box scans with Wapiti 3.3.2: a default scan, plus a guided scan with extra modules and the search API as a start URL. The exact commands are in Task 3.
 - Analysis of the JSON report in Python, with findings mapped to the OWASP Top 10 (2021).
-- Manual verification with Python requests and Flask's test client, plus a security header check.
+- Manual verification with Python requests and Flask's test client, plus a security header check. The lab sheet's manual checks on Juice Shop itself (DOM XSS, login SQL injection, curl replay) weren't done; see Task 5.
 
 Findings:
 
@@ -121,18 +122,18 @@ Remediation, in priority order:
 Limitations of the scan:
 - Wapiti doesn't run JavaScript by default, so on its own it reached only 8 pages and forms of a single-page app and found nothing injectable. The critical finding only appeared because I added the search API as a start URL.
 - The scan was unauthenticated, so nothing behind the login was tested, and automated scanners can't test business logic (prices, coupons, access between users) or multi-step flows.
-- The ssl module was skipped because sslscan isn't installed, which didn't matter for a plain-HTTP local target.
+- Wapiti's terminal output (not saved) said the ssl module was skipped because sslscan isn't installed, which didn't matter for a plain-HTTP local target.
 - Wapiti's ssrf module checks for results by contacting its own outside server (wapiti3.ovh), so even a scan of a local target sent a small amount of traffic off my machine. On a real engagement that would need to be agreed in advance or the module disabled (-m "-ssrf").
 - A clean result from the default scan would have been badly misleading.
 
 ## 4. Problems and debugging
 - pip install wapiti3 can't work in my project environment, because Wapiti needs Python 3.12–3.14 and the environment uses macOS's Python 3.9. I installed it into my Miniconda Python 3.13 environment instead, which keeps the scanner separate from the lab notebooks.
-- Docker Desktop failed to start on my Mac, so I switched to Colima. Docker then failed to download the Juice Shop image with "error getting credentials ... docker-credential-desktop: executable file not found". Docker Desktop had left a "credsStore": "desktop" setting in ~/.docker/config.json pointing at a helper that only exists with Docker Desktop. Removing that entry fixed it, since Juice Shop is a public image and needs no login.
-- My first scan reported 0 findings and crawled 0 pages, because the Juice Shop container had never started. Nothing was listening on port 3000, and Wapiti scanned an empty port without complaining. I discarded that report and made a habit of checking that /rest/admin/application-version answers before scanning. Lesson: always check the target is reachable before trusting a clean scan result.
-- My first "after" scan of the Flask page had exactly the same findings as the "before" scan and finished 3 seconds later. I'd run both Wapiti commands while the vulnerable server was still running, so the second scan never saw the fixed version. I stopped the server, restarted it with --fixed (the page title then says "fixed"), and scanned again.
-- After I replaced my Week 5 folder, every command started failing with "Operation not permitted", even ls on the reports folder and sudo chown. pwd showed my terminal was still inside the old Week 5 folder, which had been moved to the iCloud Drive Trash (~/Library/Mobile Documents/.Trash/Week 5). macOS protects the Trash, so access was refused even for sudo until Terminal had Full Disk Access, and my new scan reports had been written into the trashed copy. I copied them into the real folder and now start every terminal from the project folder.
+- Docker Desktop failed to start on my Mac, so I switched to Colima. These setup errors aren't in the saved outputs. Docker then failed to download the Juice Shop image with "error getting credentials ... docker-credential-desktop: executable file not found". Docker Desktop had left a "credsStore": "desktop" setting in ~/.docker/config.json pointing at a helper that only exists with Docker Desktop. Removing that entry fixed it, since Juice Shop is a public image and needs no login.
+- My first scan reported 0 findings and crawled 0 pages, because the Juice Shop container had never started. Nothing was listening on port 3000, and Wapiti scanned an empty port without complaining. I discarded that report, so it isn't in the repository, and made a habit of checking that /rest/admin/application-version answers before scanning. Lesson: always check the target is reachable before trusting a clean scan result.
+- My first "after" scan of the Flask page had exactly the same findings as the "before" scan and finished 3 seconds later. I'd run both Wapiti commands while the vulnerable server was still running, so the second scan never saw the fixed version. I stopped the server, restarted it with --fixed (the page title then says "fixed"), and scanned again. Only the corrected scan is saved (reports/vulnapp-after.json).
+- After I replaced my Week 5 folder, every command started failing with "Operation not permitted", even ls on the reports folder and sudo chown. pwd showed my terminal was still inside the old Week 5 folder, which had been moved to the iCloud Drive Trash (~/Library/Mobile Documents/.Trash/Week 5). macOS protects the Trash, so access was refused even for sudo until Terminal had Full Disk Access, and my new scan reports had been written into the trashed copy (none of this is in the saved outputs). I copied them into the real folder and now start every terminal from the project folder.
 - My first version of the notebook's parser expected Wapiti's severity levels as numbers. Wapiti 3.3.2 stores them as text ('1', '4') and writes the word 'None' when there's no parameter, so I convert both. It also hides repeats of the same finding and lists them under suppressed_findings; for example, reports/vulnapp-after.json records 12 more CSP alerts and 3 more unencrypted-channel alerts for the Flask "after" scan.
-- Wapiti writes one report format per run, so the guided scan was run a second time with -f json. That run reused the saved session ("9 pages were previously attacked and will be skipped") and produced the same 7 findings as the HTML report.
+- Wapiti writes one report format per run, so the guided scan was run a second time with -f json. That run produced the same 7 findings as the HTML report (reports/juiceshop.json). Wapiti's terminal output, which I didn't save, said it had reused the saved session.
 - Wapiti's output folder includes a file called report.html, but it's the unfilled template (full of ${...} placeholders). The real report is the separate file named after the target and date (127.0.0.1_3000_12012026_1113.html).
 - Port 5000 is used by AirPlay Receiver on recent macOS, so my Flask test app listens on 127.0.0.1:8000 instead. It always runs with debug=False, because Flask's debug mode exposes the Werkzeug debugger, which allows code execution.
 - In my fixed Flask version, the digit check blocks every injection before the database is reached, which hides whether the parameterised query works on its own. A separate test shows it does: the input 0 or 1=1 returns all three products through the string-built query, and nothing through the parameterised one.
@@ -182,7 +183,7 @@ Limitations of the scan:
 - Availability: injected queries and aggressive scanning can overload a server. That's one reason the scans were time-limited and only run against a local instance.
 
 ### What an attacker could still do
-- Exploit what the scanner missed: drive Juice Shop in a browser, proxy the traffic through ZAP or Burp, and attack the REST API directly. That's how Juice Shop's known login SQL injection and the DOM XSS in its search box are found, since neither can be reached by crawling raw HTML.
+- Exploit what the scanner missed: drive Juice Shop in a browser, proxy the traffic through ZAP or Burp, and attack the REST API directly. That's how Juice Shop's known login SQL injection and the DOM XSS in its search box are found, since neither can be reached by crawling raw HTML. I didn't test either (Task 5).
 - Turn F1 into data theft: with error messages to guide them, an attacker can refine the injection until it returns other tables.
 - Chain findings, for example using XSS (made easier by the missing CSP) to steal an admin's session and then the admin's access to everything else.
 
@@ -194,7 +195,7 @@ Limitations of the scan:
 - Defence in depth: encoding as the fix, plus input validation and a CSP as extra layers, as in my fixed Flask version.
 
 ## 7. Reflection
-The scanner missed almost everything on its own. Its default scan reached 8 pages and forms of Juice Shop and reported only a missing CSP and plain HTTP, even though Juice Shop is built to be full of vulnerabilities. That's because of how it works: Wapiti crawls raw HTML, while Juice Shop builds almost everything in JavaScript and talks to a REST API, so most of the attack surface never reached the inject and analyse stages. When I added one API endpoint as a start URL, the same tool found a critical SQL injection in about a minute. A human tester would carry on the same way: use the application in a browser through an intercepting proxy, map every API call it makes, log in, and test those requests one by one, including the login form and the search box's DOM XSS, which no amount of crawling raw HTML would reach.
+The scanner missed almost everything on its own. Its default scan reached 8 pages and forms of Juice Shop and reported only a missing CSP and plain HTTP, even though Juice Shop is built to be full of vulnerabilities. That's because of how it works: Wapiti crawls raw HTML, while Juice Shop builds almost everything in JavaScript and talks to a REST API, so most of the attack surface never reached the inject and analyse stages. When I added one API endpoint as a start URL, the same tool found a critical SQL injection in about a minute. A human tester would carry on the same way: use the application in a browser through an intercepting proxy, map every API call it makes, log in, and test those requests one by one, including the login form and the search box's DOM XSS, which no amount of crawling raw HTML would reach. I didn't get as far as those checks myself, which is the next step for this week.
 
 This is exactly the pen-testing lecture's point that tools are not a magic bullet. The scanner is excellent at speed, coverage and repeatability, and my Flask rescan was a quick, convincing way to prove a fix. But its output only means something with a human interpreting it. On my own Flask page it attacked the vulnerable id parameter with five modules and still didn't report the SQL injection, only five server errors, because its default form value broke the query first. It took reading those errors to find a flaw I could exploit with 0 or 1=1 in seconds. My very first "clean" scan was the clearest lesson of all: it reported nothing because the target wasn't even running.
 
