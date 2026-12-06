@@ -1,7 +1,7 @@
 # Week 8 – IoT and Cloud Security
 
 ## 1. Aim
-The lecture's main point is that most cloud incidents aren't clever attacks but misconfigurations: public storage buckets, firewall rules open to the world, logging switched off, data left unencrypted. With IoT, the equivalent problems are default passwords, telnet and devices that never get updated. Who is supposed to fix each problem depends on the shared responsibility model. The seminar this week was feedback on my draft portfolio, so this entry also records what I changed because of it.
+The lecture's main point is that most cloud incidents aren't clever attacks but misconfigurations: public storage buckets, firewall rules open to the world, logging switched off, data left unencrypted. With IoT, the equivalent problems are default passwords, telnet and devices that never get updated. Who is supposed to fix each problem depends on the shared responsibility model. The seminar this week went through the assessment and its marking criteria, so this entry also records what I changed in response to feedback: the criteria themselves, and AI reviews of my drafts against them (declared in the main README's Use of AI tools section).
 
 I built a small configuration checker that reads a JSON description of a cloud account and its IoT devices and reports misconfigurations from the lecture. The checks themselves are data, kept in a separate rules file, and every finding records who is responsible for fixing it. Beyond the brief:
 - every finding has a stable rule ID (CLD-001, IOT-002…) and the report is JSON
@@ -157,19 +157,26 @@ The evidence for every task is the saved output in week8exercises.ipynb, run on 
 | checker.py data/environment.json --fail-on none | 0 (report only) |
 | checker.py data/malformed/stringBoolean.json | 1 |
 
-### Task 7 – Acting on the draft feedback
-The seminar's marking criteria put the top bands on trade-offs and limitations (21–24), debugging and alternative solutions (24–27) and original improvements (27–30). The feedback on my draft was mostly about accuracy and evidence:
+### Task 7 – Acting on feedback
+The feedback came from two places, and the table says which:
+- Seminar: the marking criteria we went through, which put the top bands on trade-offs and limitations (21–24), debugging and alternative solutions (24–27) and original improvements (27–30).
+- AI review: reviews of my draft entries against those criteria by Claude, as declared in the main README's Use of AI tools section.
 
-| feedback | what I changed |
-|---|---|
-| Placeholders left in the write-ups (Week 2's results, Week 5 Task 5) | Replaced them with the real results from the notebooks, and now search every README for leftover template text before pushing |
-| Evidence relied on screenshots, and one Week 6 screenshot was inside a table where it didn't display properly | Moved the Week 6 screenshot out of the table. The entries I've written since (Weeks 4, 7, 8 and 9) say which saved notebook outputs are the evidence and when they were run, and their tables are copied from those outputs. I also restored the Week 5 notebook's outputs, which had been lost |
-| The Week 4 README was cut off part-way through | Rebuilt it in full, including the improved-signature results, the going further sections, the security analysis and the references |
-| Week 7 said I scanned scanme.nmap.org once, but the notebook scanned it twice | Corrected Week 7 and the ethics section of the main README to say ports 1–100 were scanned twice, once each way, to compare timings |
-| The Week 7 row in the weekly log had no link, and the main README still had template bullets | Added the links and deleted the old template bullets |
-| Third-party table was out of date | Added lsof and psutil (Week 4), and crt.sh, Google's DNS-over-HTTPS and IANA WHOIS/RDAP (Week 7) |
-| Leftover report.html templates and zip copies in the repository | Deleted them, and added *.zip to .gitignore |
-| Career readiness reflection only described what I learned from my partner | Added my partner's takeaways and trimmed elsewhere to stay near 150 words |
+The AI reviews were mostly about accuracy and evidence. The Week 4 and Week 7 rows can only have come from them: both weeks were pushed on 4 December, after the seminar.
+
+| source | feedback | what I changed |
+|---|---|---|
+| Seminar | The top bands reward trade-offs, limitations, debugging and alternative solutions | Gave these more space in my later entries: testing my own tools against their failure cases (Week 4's false positives on my own files, Week 7's accuracy check against netstat, this week's broken inputs), and listing limitations and what an attacker could still do |
+| AI review | Placeholders left in the write-ups (Week 2's results, Week 5 Task 5) | Replaced them with the real results from the notebooks, and now search every README for leftover template text before pushing |
+| AI review | A Week 6 screenshot was inside a table, where it didn't display properly | Moved it out of the table |
+| AI review | The Week 4 README was cut off part-way through | Rebuilt it in full, including the improved-signature results, the going further sections, the security analysis and the references |
+| AI review | Week 7 said I scanned scanme.nmap.org once, but the notebook scanned it twice | Corrected Week 7 and the ethics section of the main README to say ports 1–100 were scanned twice, once each way, to compare timings |
+| AI review | The Week 7 row in the weekly log had no link, and the main README still had template bullets | Added the links and deleted the old template bullets |
+| AI review | The third-party table was out of date | Added lsof and psutil (Week 4), and crt.sh, Google's DNS-over-HTTPS and IANA WHOIS/RDAP (Week 7) |
+| AI review | Leftover report.html templates and zip copies in the repository | Deleted them, and added *.zip to .gitignore |
+| AI review | The career readiness reflection only described what I learned from my partner | Added my partner's takeaways and trimmed elsewhere to stay near 150 words |
+
+One change wasn't a response to feedback: I chose not to take screenshots for the entries I wrote last (Weeks 4, 7, 8 and 9). Instead, each one says which saved notebook outputs are the evidence and when they were run, and its tables are copied from those outputs.
 
 ## 4. Problems and debugging
 - My first version of the equals check let "publicAccess": "yes" through. In Python, "yes" == True is simply false, so a public bucket recorded as text looked private, and nothing went wrong to tell me. I only noticed because I wrote stringBoolean.json to try to break it. I added sameType, which refuses to compare values of different types (true is not "yes", 0 is not "0"), and raises CannotEvaluate, which the engine turns into a CHK-001 finding.
@@ -245,7 +252,7 @@ Tools like Checkov and Prowler, and services like AWS Config, follow this patter
 
 The lesson I'll keep is the fail-closed one. I didn't expect the obvious way of writing a checker to be so wrong: get() with a default looks like defensive programming, but in a security tool it turns "I don't know" into "it's fine". My own first version had the same bug with "yes" == True, and I only found it because I wrote a test meant to break it. The shared responsibility model also became concrete once every rule had to name an owner. Most findings belonged to the customer, and the ones that didn't, like unsigned firmware, were the ones the customer can't fix at all, only work around. The lecture's closing slide makes the same point: security is shared across manufacturers, providers, developers and users.
 
-The feedback changed how I document more than what I build. The comments were mostly about accuracy: a placeholder left in, a scan count that didn't match the notebook, a README cut off halfway. Each one was small, but each made the rest of the work harder to trust. Since then:
+The marking criteria from the seminar, and the AI reviews of my drafts against them, changed how I document more than what I build. The review comments were mostly about accuracy: a placeholder left in, a scan count that didn't match the notebook, a README cut off halfway. Each one was small, but each made the rest of the work harder to trust. Since then:
 - every claim in a README points to a saved output, and the tables are copied from those outputs, not written from memory
 - I check numbers such as scan counts against the notebook
 - I search for template text before pushing
